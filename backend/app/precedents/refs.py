@@ -1,0 +1,81 @@
+"""References inside a judgment: law-report citations and Act/section mentions. Rules only.
+
+Commercial law reports (DLR, BLD, MLR, BLC, ...) are kept ONLY as citation strings found in
+the public judgment; their text is never fetched or stored.
+"""
+
+import re
+from collections import Counter
+from dataclasses import dataclass
+
+_REPORTS = r"DLR|BLD|MLR|BLC|ALR|BLT|LNJ|CLR|ADC|SCOB|LM|BSCD|BCR|SCR|AIR|SCC|PLD"
+_CITATIONS = [
+    # 33 DLR (AD) 13 / 14 BLD (AD)254 / 56 DLR 264
+    re.compile(rf"\b\d{{1,3}}\s*(?:{_REPORTS})\s*(?:\((?:AD|HCD|HC|SC|PC)\)|\[(?:AD|HCD)\])?\s*\d{{1,4}}\b"),
+    # 2008 BLD (AD) 39 / (2008) 28 BLD (AD) 39
+    re.compile(rf"\(?\b(?:19|20)\d{{2}}\)?\s*(?:\d{{1,3}}\s*)?(?:{_REPORTS})\s*\((?:AD|HCD|HC|SC)\)\s*\d{{1,4}}\b"),
+    # 19 SCOB [2024] AD 1
+    re.compile(r"\b\d{1,3}\s*SCOB\s*\[(?:19|20)\d{2}\]\s*(?:AD|HCD)\s*\d{1,4}\b"),
+]
+
+ACTS: list[tuple[str, int | None, re.Pattern[str]]] = [
+    ("Negotiable Instruments Act", 1881, re.compile(r"negotiable\s+instruments?\s+act|\bN\.?\s?I\.?\s+Act\b", re.I)),
+    ("Code of Criminal Procedure", 1898, re.compile(r"code\s+of\s+criminal\s+procedure|\bCr\.?\s?P\.?\s?C\b|ফৌজদারী\s+কার্যবিধি", re.I)),
+    ("Penal Code", 1860, re.compile(r"penal\s+code|(?<![A-Za-z.])P\.\s?C\.?(?![A-Za-z])|দণ্ডবিধি", re.I)),
+    ("Code of Civil Procedure", 1908, re.compile(r"code\s+of\s+civil\s+procedure|\bC\.?\s?P\.?\s?C\b|দেওয়ানী\s+কার্যবিধি", re.I)),
+    ("Specific Relief Act", 1877, re.compile(r"specific\s+relief\s+act|\bS\.?\s?R\.?\s+Act\b", re.I)),
+    ("State Acquisition and Tenancy Act", 1950, re.compile(r"state\s+acquisition\s+and\s+tenancy\s+act|\bS\.?\s?A\.?\s?(?:&|and)?\s?T\.?\s+Act\b", re.I)),
+    ("Family Courts Ordinance", 1985, re.compile(r"family\s+courts?\s+(?:ordinance|act)", re.I)),
+    ("Muslim Family Laws Ordinance", 1961, re.compile(r"muslim\s+family\s+laws?\s+ordinance|\bM\.?\s?F\.?\s?L\.?\s?O\b", re.I)),
+    ("Evidence Act", 1872, re.compile(r"evidence\s+act", re.I)),
+    ("Limitation Act", 1908, re.compile(r"limitation\s+act", re.I)),
+    ("Transfer of Property Act", 1882, re.compile(r"transfer\s+of\s+property\s+act|\bT\.?\s?P\.?\s+Act\b", re.I)),
+    ("Registration Act", 1908, re.compile(r"\bregistration\s+act", re.I)),
+    ("Artha Rin Adalat Ain", 2003, re.compile(r"artha\s+rin\s+adalat\s+ain", re.I)),
+    ("Constitution of the People's Republic of Bangladesh", 1972, re.compile(r"\bconstitution\b", re.I)),
+]
+_SECTION = re.compile(
+    r"\b(?:sections?|ss?\.|articles?|arts?\.|ধারা)\s*((?:\d{1,3}[A-Z]{0,2}(?:\(\w{1,4}\))*(?:\s*(?:,|and|&|/|or|read\s+with)\s*)?){1,6})",
+    re.I,
+)
+_NUMBER = re.compile(r"\d{1,3}[A-Z]{0,2}")
+_ACT_WINDOW = 110
+
+
+@dataclass(frozen=True)
+class StatuteRef:
+    act: str
+    year: int | None
+    section: str
+    count: int
+
+    def to_dict(self) -> dict:
+        return {"act": self.act, "year": self.year, "section": self.section, "count": self.count}
+
+
+def citations(text: str) -> list[str]:
+    found: list[str] = []
+    for pattern in _CITATIONS:
+        for match in pattern.finditer(text):
+            value = re.sub(r"\s+", " ", match.group(0)).strip(" ()")
+            if value not in found:
+                found.append(value)
+    return found
+
+
+def statute_refs(text: str) -> list[StatuteRef]:
+    """Section mentions tied to a known Act named within the next ~110 characters."""
+    counts: Counter[tuple[str, int | None, str]] = Counter()
+    for match in _SECTION.finditer(text):
+        window = text[match.end(): match.end() + _ACT_WINDOW]
+        cut = re.search(r"[.;]\s+[A-Z]", window)
+        window = window[: cut.start()] if cut else window
+        act = next(((name, year) for name, year, pattern in ACTS if pattern.search(window)), None)
+        if act is None:
+            continue
+        is_article = match.group(0).lower().startswith(("art",))
+        if is_article != act[0].startswith("Constitution"):
+            continue
+        for number in _NUMBER.findall(match.group(1)):
+            counts[(act[0], act[1], number.upper())] += 1
+    return [StatuteRef(a, y, s, n) for (a, y, s), n in counts.most_common()]

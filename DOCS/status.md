@@ -882,3 +882,44 @@ Migration `0045_task_quality` (after `0044_priority_dashboard`; single Alembic h
 - Tests: `backend/tests/test_tasks_by_case.py` (actions vs legal elements in English and Bangla, routing to analysis
   notes, description dedup, grouping and ordering, filters, own cases only, a reassessment never creating a
   non-action task, cleanup dry run then apply).
+
+## Precedents pilot (branch `feat/precedents-pilot`, started 2026-12-14)
+
+Internal pilot only (owner decisions 2026-12-14): lawyers see short held/ratio quotes plus a link to
+the court's PDF, never full text; nothing reaches clients or the public until the Supreme Court's
+permission is confirmed. Source research: `DOCS/precedents_source_research.md`.
+
+- **Step 2, crawler** (`data-scrapper/scraper/precedents/`):
+  - limits: one connection, at least 5 s (plus jitter) after the previous request *finished*, only
+    22:00-06:00 Asia/Dhaka; stops after 3 errors in a row; no automatic retries;
+  - files: listing pages and PDFs (sha256 names) are stored once under `data/raw/precedents/`
+    (git-ignored); runs are resumable;
+  - rules: sexual-offence and child cases (including custody and guardianship) are excluded on the
+    listing text and again on the full text;
+  - tests: `data-scrapper/tests/test_precedents_crawler.py`.
+- **Run 1 (2026-12-14 22:52-23:20 Dhaka):**
+  - listings: 150 requests; 7,072 judgments (AD 355, HCD 6,717);
+  - candidates: 400, all 175 rows whose listing text names an area, then 225 AD appeals and
+    petitions by case type (88% of listing summaries are one-liners like "Absolute");
+  - downloads: the first 50 (all AD), 52 requests, 22 MB.
+- **Step 3, structuring, rules only** (`backend/app/precedents/`, tests
+  `backend/tests/test_precedent_structure.py`):
+  - fields: bench, judgment date (header, else signed date, else hearing date), case number,
+    law-report citations (strings only), and Act/section references;
+  - segments: facts, issues, held, ratio and order. "Held" is preferably the court's own listing
+    summary located sentence by sentence in the judgment. Counsel's submissions and quotations of
+    other judgments are never ratio, and garbled legacy-font Bangla is never quoted;
+  - privacy: family parties are shown as initials, and child/victim names in quotes become
+    "[name withheld]";
+  - results for the first 50:
+    - 31 in the pilot areas (land 19, bail/561A 9, NI Act 138 5, cheating/breach of trust 2), 16 out
+      of scope, 3 excluded (Nari-o-Shishu);
+    - 29/31 have a date; 22 have the listing-matched held and 8 a rule-picked held;
+    - 3 are flagged `needs_llm` (2 with no order found, 1 with no held or ratio). The LLM fallback is
+      not built yet.
+- **Size** (`app.precedents.sizing`, measured on local Postgres with HNSW and GIN): 31 judgments =
+  406 chunks = 4.6 MB, projected **57 MB for 400** (about 6% of Neon's 1 GB free plan; the stop line
+  is 500 MB).
+- **Not done yet:** the precedents DB and its migrations (step 4), retrieval, verifier, UI, approval,
+  eval, the LLM segmenting fallback, and family-case redaction on real data (no family judgment in
+  the first 50). Neon setup: `deploy/neon_precedents_setup.md`.
