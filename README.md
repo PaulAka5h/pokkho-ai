@@ -18,7 +18,7 @@ The platform provides separate lawyer and client dashboards. Clients see only up
 - [Getting started](#getting-started)
 - [Usage](#usage)
 - [Deployment](#deployment)
-- [Contributors](#contributors)
+- [Contributing](#contributors)
 - [License](#license)
 - [Author](#author)
 
