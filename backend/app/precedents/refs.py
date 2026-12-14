@@ -59,7 +59,8 @@ class StatuteRef:
 
     @property
     def label(self) -> str:
-        return f"{'art.' if self.unit == 'article' else 's.'}{self.section}"
+        prefix = {"section": "s.", "article": "art.", "order": "O.", "chapter": "Ch."}.get(self.unit)
+        return f"{prefix}{self.section}" if prefix else "(Act cited)"
 
     def to_dict(self) -> dict:
         return {"act": self.act, "year": self.year, "section": self.section, "unit": self.unit,
@@ -98,10 +99,72 @@ def statute_refs(text: str) -> list[StatuteRef]:
         if act is None:
             continue
         is_article = match.group(0).lower().startswith("art")
-        is_constitution = act[0].startswith("Constitution")
-        if is_article != is_constitution:
-            continue
-        unit = "article" if is_constitution else "section"
+        if is_article and act[0] not in _ARTICLE_ACTS:
+            continue  # articles exist only in the Constitution and the Limitation Act schedule
+        if not is_article and act[0].startswith("Constitution"):
+            continue  # the Constitution has articles, not sections
+        unit = "article" if is_article else "section"
         for number, subs in _TOKEN.findall(match.group(1)):
             counts[(act[0], act[1], (number.upper() + subs), unit)] += 1
+    _other_forms(text, counts)
     return [StatuteRef(a, y, s, u, n) for (a, y, s, u), n in counts.most_common()]
+
+
+_ARTICLE_ACTS = {"Constitution of the People's Republic of Bangladesh", "Limitation Act"}
+# "SAT Act s.96", "the State Acquisition and Tenancy Act, section 96", "SAT Act u/s 96": Act first.
+_AFTER_ACT = re.compile(r"^(?:,?\s*\d{4})?\s*,?\s*(?:ss?\.|sections?|secs?\.|u/s\.?)\s*(\d{1,3}[A-Z]{0,2}(?:\([0-9A-Za-z]{1,4}\))*)", re.I)
+# "Order 39 Rule 1 of the Code of Civil Procedure" / "O.39 r.1 CPC"
+_ORDER_RULE = re.compile(r"\b(?:Order|O\.)\s*([IVXL]{1,7}|\d{1,2})\s*,?\s*(?:Rules?|r\.|rr\.)\s*(\d{1,3}[A-Z]?)", re.I)
+# "Chapter XIV of the State Acquisition and Tenancy Act"
+_CHAPTER = re.compile(r"\bChapter\s+([IVXL]{1,7}[A-Z]?|\d{1,2}[A-Z]?)\b", re.I)
+_ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50}
+
+
+def _arabic(token: str) -> str:
+    if token.isdigit() or not set(token.upper()) <= set(_ROMAN):
+        return token.upper()
+    values = [_ROMAN[c] for c in token.upper()]
+    return str(sum(-v if i + 1 < len(values) and v < values[i + 1] else v for i, v in enumerate(values)))
+
+
+def _act_right_after(text: str, end: int) -> tuple[str, int | None] | None:
+    window = text[end: end + _ACT_WINDOW]
+    cut = re.search(r"[.;]\s+[A-Z]", window)
+    window = window[: cut.start()] if cut else window
+    nxt = _SECTION.search(window)
+    window = window[: nxt.start()] if nxt else window
+    hits = [(m.start(), m.end(), name, year) for name, year, pattern in ACTS for m in [pattern.search(window)] if m]
+    if not hits:
+        return None
+    start, _, name, year = min(hits)
+    # Same rule as section references: an unknown law named first owns the provision.
+    other = next((o for o in _FIRST_LAW.finditer(window) if not any(h[0] <= o.start() < h[1] for h in hits)), None)
+    return None if other is not None and other.start() < start else (name, year)
+
+
+def _other_forms(text: str, counts: Counter) -> None:
+    """Act-first sections, CPC orders/rules, chapters, and Acts cited without any provision.
+    A number is only ever taken next to a marker word AND a named Act: never a bare number."""
+    for name, year, pattern in ACTS:
+        if name.startswith("Constitution"):
+            continue
+        for match in pattern.finditer(text):
+            after = _AFTER_ACT.match(text[match.end(): match.end() + 40])
+            if after:
+                counts[(name, year, after.group(1).upper(), "section")] += 1
+    for match in _ORDER_RULE.finditer(text):
+        act = _act_right_after(text, match.end())
+        if act and act[0] == "Code of Civil Procedure":
+            counts[(act[0], act[1], f"{_arabic(match.group(1))} r.{match.group(2).upper()}", "order")] += 1
+    for match in _CHAPTER.finditer(text):
+        act = _act_right_after(text, match.end())
+        if act and not act[0].startswith("Constitution"):
+            counts[(act[0], act[1], _arabic(match.group(1)), "chapter")] += 1
+    cited = {key[0] for key in counts}
+    for name, year, pattern in ACTS:
+        # "the Constitution" is too common a word (constitution of a bench) to count on its own.
+        if name in cited or name.startswith("Constitution"):
+            continue
+        mentions = len(pattern.findall(text))
+        if mentions:
+            counts[(name, year, "", "act")] += mentions

@@ -35,3 +35,7 @@ def test_each_failure_is_reported():
     assert "review_flags" in failures({**GOOD, "review_flags": ["date_before_case_year:x"]}, SEGS, 1)
     assert failures({**GOOD, "review_flags": ["auto:no_result"]}, SEGS, 1) == []  # own flags are recomputed
     assert "broken_bangla_quote" in failures(GOOD, [SEGS[0], {"kind": "held", "display_text": "‡gvKÏgv ¯^xKvi Kiv nq Ges Avcxj ‡di‡Z ‡`Iqv nj, ‡Kvb LiP bvB|"}], 1)
+
+
+def test_no_held_segment_is_its_own_reason():
+    assert failures(GOOD, SEGS[:1], 1) == ["no_held_text"]

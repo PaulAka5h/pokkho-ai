@@ -301,3 +301,66 @@ def test_reference_attaches_to_the_first_law_named_not_a_later_one():
 def test_reference_does_not_borrow_the_act_of_the_next_reference():
     found = _labels("an application under section 561A by the petitioner that a charge sheet under section 109 of the Penal Code was filed")
     assert found == {("Penal Code", "s.109")}
+
+
+from app.precedents.sentences import expand_to_sentences  # noqa: E402
+
+
+def test_quote_expands_to_whole_sentences_of_the_paragraph():
+    text = "Intro para.\n\nThe suit was filed in 1990. It is well settled that pre-emption lies under section 96. The appeal fails."
+    start = text.index("well settled")
+    span = expand_to_sentences(text, start, start + 20)
+    assert text[span[0]:span[1]] == "It is well settled that pre-emption lies under section 96."
+
+
+def test_quote_runs_to_the_paragraph_end_and_skips_abbreviations():
+    text = "SAMPLE_DATA_NOT_REAL_LAW.\n\nThe power under Section 561A i.e. the inherent power is wide."
+    start = text.index("Section")
+    span = expand_to_sentences(text, start, start + 15)
+    assert text[span[0]:span[1]] == "The power under Section 561A i.e. the inherent power is wide."
+
+
+def test_no_complete_sentence_means_no_quote():
+    text = "SAMPLE_DATA_NOT_REAL_LAW.\n\nthe learned Judge held that the deed was"
+    assert expand_to_sentences(text, text.index("held"), len(text)) is None
+
+
+def test_act_named_before_the_section():
+    assert _labels("pre-emption under the SAT Act s.96 was sought") == {("State Acquisition and Tenancy Act", "s.96")}
+    assert _labels("the State Acquisition and Tenancy Act, 1950, section 96 applies") >= {("State Acquisition and Tenancy Act", "s.96")}
+
+
+def test_act_cited_without_a_section_is_an_act_level_reference():
+    assert _labels("the land vested under the State Acquisition and Tenancy Act") == {("State Acquisition and Tenancy Act", "(Act cited)")}
+
+
+def test_order_rule_and_chapter_and_limitation_article():
+    found = _labels("an application under Order 39 Rules 1 of the Code of Civil Procedure; Article 120 of the Limitation Act, 1908 governs;"
+                    " Chapter XIV of the State Acquisition and Tenancy Act")
+    assert found == {("Code of Civil Procedure", "O.39 r.1"), ("Limitation Act", "art.120"), ("State Acquisition and Tenancy Act", "Ch.14")}
+
+
+def test_bare_numbers_and_bare_markers_never_make_references():
+    assert _labels("u/s 96 the petition was allowed on 12.3.2001 in case no. 45") == set()
+    assert _labels("Order 39 was passed on the same day; 96 of 1990") == set()
+
+
+def test_limitation_act_sections_and_articles_both_count():
+    assert _labels("section 5 of the Limitation Act and article 181 of the Limitation Act") == {
+        ("Limitation Act", "s.5"), ("Limitation Act", "art.181")}
+
+
+def test_segment_ending_after_its_paragraph_break():
+    text = "SAMPLE_DATA_NOT_REAL_LAW.\n\nThe suit is not maintainable.\n\nHaving considered all."
+    start = text.index("suit")
+    span = expand_to_sentences(text, start, text.index("Having"))
+    assert text[span[0]:span[1]] == "The suit is not maintainable."
+
+
+def test_page_marks_are_not_quoted_and_page_split_paragraphs_rejoin():
+    text = "SAMPLE_DATA_NOT_REAL_LAW.\n\n=16= In this regard the lease was valid."
+    span = expand_to_sentences(text, text.index("lease"), len(text))
+    assert text[span[0]:span[1]] == "In this regard the lease was valid."
+    text = "SAMPLE_DATA_NOT_REAL_LAW.\n\nAs the point was\n\nnot considered in that case, the appeal fails."
+    span = expand_to_sentences(text, text.index("not considered"), len(text))
+    assert text[span[0]:span[1]] == "As the point was\n\nnot considered in that case, the appeal fails."

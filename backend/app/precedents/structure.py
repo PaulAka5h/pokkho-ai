@@ -20,7 +20,7 @@ from app.precedents.extract import header, paragraphs
 from app.precedents.redact import display_parties, redact_quote, split_parties
 from app.precedents.refs import citations, statute_refs
 from app.precedents.segments import segment
-from app.precedents.sentences import sentence_ends
+from app.precedents.sentences import expand_to_sentences, sentence_ends
 
 EXCLUDE = re.compile(
     r"nari\s*-?\s*o\s*-?\s*shishu|women\s+and\s+children\s+repression|children\s+act|\brap(?:e|ed|ing)\b|"
@@ -29,6 +29,8 @@ EXCLUDE = re.compile(
 )
 def _base(ref: dict) -> str:
     """"138(1)" -> "138": areas are decided on the section itself."""
+    if ref.get("unit", "section") not in {"section", "article"}:
+        return ""  # orders, chapters and Act-level citations never decide an area
     return re.match(r"\d{1,3}[A-Z]{0,2}", ref["section"]).group(0)
 
 
@@ -60,7 +62,7 @@ def _is_land(refs: list[dict], text: str) -> bool:
     sat = sum(r.get("count", 1) for r in refs if r["act"] == "State Acquisition and Tenancy Act")
     sra = any(r["act"] == "Specific Relief Act" and _base(r) in _SRA_LAND for r in refs)
     return sat >= 2 or (sra and strong >= 1) or strong >= 3
-QUOTE_CHARS = 600
+QUOTE_CHARS = 700  # display_text is capped at 800 in the DB; redaction may lengthen a quote
 
 
 def _trim(quote: str, limit: int = QUOTE_CHARS) -> str:
@@ -94,7 +96,13 @@ def structure_one(pdf_bytes: bytes, row: dict, download: dict) -> dict:
     for seg in segments:
         if seg.kind not in {"held", "ratio"}:
             continue
-        quote, redacted = redact_quote(_trim(text[seg.start: seg.end]), party_names)
+        # Quote whole sentences of the judgment itself; a span with no complete sentence is not quoted.
+        span = expand_to_sentences(text, seg.start, seg.end)
+        if span is None:
+            continue
+        quote, redacted = redact_quote(_trim(re.sub(r"\s+", " ", text[span[0]: span[1]])), party_names)
+        if quote.endswith("…"):
+            continue  # a single sentence longer than the quote limit: not quoted
         quotes.append({"kind": seg.kind, "start": seg.start, "end": seg.end, "display": quote, "redacted": redacted})
     return {
         **base,

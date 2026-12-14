@@ -56,7 +56,9 @@ def failures(j: dict, segments: list[dict], refs: int) -> list[str]:
     if refs == 0:
         reasons.append("no_act_reference")
     quotes = [s["display_text"] for s in segments if s["display_text"]]
-    if not quotes or not all(complete_sentence(q) for q in quotes):
+    if not any(s["kind"] in {"held", "ratio"} for s in segments):
+        reasons.append("no_held_text")
+    elif not quotes or not all(complete_sentence(q) for q in quotes):
         reasons.append("held_not_complete_sentence")
     if any(garbled(q) for q in quotes):
         reasons.append("broken_bangla_quote")
