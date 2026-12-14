@@ -134,7 +134,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--limit", type=int)
     args = parser.parse_args(argv)
-    rows = {r["pdf_url"]: r for r in _read_jsonl(args.raw / "candidates.jsonl")}
+    # Listing rows: the full manifest, overridden by candidates (which carry the listing areas/tier).
+    rows = {r["pdf_url"]: r for r in _read_jsonl(args.raw / "manifest.jsonl")}
+    rows.update({r["pdf_url"]: r for r in _read_jsonl(args.raw / "candidates.jsonl")})
     downloads = _read_jsonl(args.raw / "downloads.jsonl")[: args.limit]
     args.out.mkdir(parents=True, exist_ok=True)
     statuses: Counter[str] = Counter()
