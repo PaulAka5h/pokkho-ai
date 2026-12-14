@@ -15,10 +15,10 @@ MONTHS = {m: i for i, m in enumerate(
     ["january", "february", "march", "april", "may", "june", "july", "august", "september",
      "october", "november", "december"], start=1)}
 _NUMERIC_DATE = r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})"
-_WORD_DATE = r"(\d{1,2})(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?([A-Za-z]+),?\s+(\d{4})"
+_WORD_DATE = r"(\d{1,2})(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?([A-Za-z]+),?\s*(\d{4})"
 _JUDGMENT_DATE = re.compile(
-    r"(?:judg(?:e)?ment\s+(?:was\s+)?(?:delivered\s+|pronounced\s+)?on|date\s+of\s+judg(?:e)?ment|"
-    r"judg(?:e)?ment\s+dated|heard\s+and\s+judg(?:e)?ment\s+on|order\s+on|date\s+of\s+(?:hearing\s+and\s+)?(?:judg(?:e)?ment|order))"
+    r"(?:date\s+of\s+(?:hearing\s+and\s+)?(?:judg(?:e)?ment|order)|(?<!and\s)(?<!dated\s)judg(?:e)?ment\s+(?:was\s+)?"
+    r"(?:delivered\s+|pronounced\s+)?on|heard\s+and\s+judg(?:e)?ment\s+on)"
     r"[\s.]*[:\-–]?\s*(?:the\s+)?(" + _NUMERIC_DATE + "|" + _WORD_DATE + ")",
     re.I,
 )
@@ -30,7 +30,7 @@ _JUSTICE = re.compile(
 )
 _CASE_NO = re.compile(
     r"\b((?:civil|criminal|writ|first|second|family|jail)\s+[a-z()\s.]{0,45}?)\s*no(?:s)?\s*\.?\s*"
-    r"([\d][\d,\s\-–&and]*?)\s+of\s+(\d{2,4})\b",
+    r"([\d](?:[\d,\s\-–&]|and|with)*?)\s+of\s+(\d{2,4})\b",
     re.I,
 )
 
@@ -44,6 +44,7 @@ class Header:
     bench: list[str]
     judgment_date: date | None
     date_source: str | None
+    date_flag: str | None  # set when a date was found but not trusted (kept for review, not saved)
     case_number: str | None
     body_start: int  # index of the first body paragraph
 
@@ -139,7 +140,9 @@ def header(paras: list[str]) -> Header:
             start = i + 1
     start = start if start is not None else 0
     head_window = "\n".join(paras[: max(start, 12)])
-    judgment = _first_date(_JUDGMENT_DATE, head_window)
+    # Only the header's "Date of judgment"/"Judgment on" line, else the signed date at the end.
+    # Never a date of an earlier proceeding, never the hearing date.
+    judgment = _first_date(_JUDGMENT_DATE, "\n".join(paras[:start]) if start else head_window)
     signed = None
     if judgment is None:
         for para in reversed(paras[-6:]):
@@ -147,7 +150,6 @@ def header(paras: list[str]) -> Header:
             signed = parse_date(match.group(1)) if match else None
             if signed:
                 break
-    hearing = None if judgment or signed else _first_date(_HEARING_DATE, head_window)
     bench: list[str] = []
     present = head_window.lower().find("present")
     for match in _JUSTICE.finditer(head_window[present if present >= 0 else 0:]):
@@ -158,10 +160,20 @@ def header(paras: list[str]) -> Header:
     case_number = None
     if case:
         case_number = re.sub(r"\s+", " ", f"{case.group(1).strip()} No. {case.group(2).strip(' ,')} of {case.group(3)}")
+    found = judgment or signed
+    flag = None
+    if found is not None and case is not None:
+        year = int(case.group(3))
+        year = year if year > 99 else (2000 + year if year <= found.year % 100 + 1 else 1900 + year)
+        if found.year < year:
+            flag = f"date_before_case_year:{found.isoformat()}<{year}"
+    if found is not None and found > date.today():
+        flag = f"date_in_future:{found.isoformat()}"
     return Header(
         bench=bench[:7],
-        judgment_date=judgment or signed or hearing,
-        date_source="judgment" if judgment else ("signed" if signed else ("hearing" if hearing else None)),
+        judgment_date=None if flag else found,
+        date_source=None if flag or found is None else ("judgment" if judgment else "signed"),
+        date_flag=flag,
         case_number=case_number,
         body_start=start,
     )

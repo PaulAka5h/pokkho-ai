@@ -9,6 +9,7 @@ When the rules find no held/ratio or no order, the judgment is flagged for LLM s
 import re
 from dataclasses import dataclass
 
+from app.precedents.sentences import split_sentences
 from app.rag.quote_locator import locate_normalized
 
 MIN_LISTING_QUOTE = 60
@@ -122,7 +123,6 @@ def join(paras: list[str]) -> tuple[str, list[tuple[int, int]]]:
     return "\n\n".join(parts), spans
 
 
-_SENTENCE_END = re.compile(r"(?<=[.?!।])\s+(?=[A-Z“\"(\u0980-\u09ff])")
 
 
 def _listing_held(text: str, short_description: str) -> list[Segment]:
@@ -133,7 +133,7 @@ def _listing_held(text: str, short_description: str) -> list[Segment]:
     """
     joined = re.sub(r"\s+", " ", short_description).strip()
     spans: list[tuple[int, int]] = []
-    for sentence in _SENTENCE_END.split(joined):
+    for sentence in split_sentences(joined):
         if len(sentence) < MIN_LISTING_QUOTE or _PROCEDURAL.search(sentence):
             continue
         located = locate_normalized(sentence, text)

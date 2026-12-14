@@ -20,34 +20,55 @@ from app.precedents.extract import header, paragraphs
 from app.precedents.redact import display_parties, redact_quote, split_parties
 from app.precedents.refs import citations, statute_refs
 from app.precedents.segments import segment
+from app.precedents.sentences import sentence_ends
 
 EXCLUDE = re.compile(
     r"nari\s*-?\s*o\s*-?\s*shishu|women\s+and\s+children\s+repression|children\s+act|\brap(?:e|ed|ing)\b|"
     r"sexual\s+(?:assault|harassment|intercourse|offence)|pornograph|juvenile|শিশু|ধর্ষণ",
     re.I,
 )
-_LAND_WORDS = re.compile(r"\bpartition\s+suit|pre-?emption|declaration\s+of\s+title|\bkhatian\b|record\s+of\s+rights", re.I)
-_LAND_CONTEXT = re.compile(r"\bmouza\b|\bdag\b|\bkhatian\b|title\s+suit|\bland\b.{0,40}\bpossession", re.I)
+def _base(ref: dict) -> str:
+    """"138(1)" -> "138": areas are decided on the section itself."""
+    return re.match(r"\d{1,3}[A-Z]{0,2}", ref["section"]).group(0)
+
+
+# Land needs a land-specific signal: a land suit, the SAT Act, survey/record-of-rights material, or a
+# Specific Relief Act possession/declaration provision. A contract or writ dispute that merely
+# involves property (e.g. only TPA s.53A) is not "land".
+_LAND_SUIT = re.compile(
+    r"\btitle\s+suit|\bpartition\s+suit|suit\s+for\s+partition|pre-?emption|\bpossession\s+suit|"
+    r"suit\s+for\s+(?:recovery\s+of\s+)?(?:khas\s+)?possession|declaration\s+of\s+title|\bkhatian\b|"
+    r"record\s+of\s+rights?|record-of-rights?|\b(?:C\.?\s?S\.?|S\.?\s?A\.?|R\.?\s?S\.?|B\.?\s?S\.?)\s+(?:khatian|record|plot|survey)",
+    re.I,
+)
+_SRA_LAND = {"8", "9", "42"}
 _AREA_RULES = {
-    "ni_act_138": lambda refs, t: any(r["act"] == "Negotiable Instruments Act" and r["section"] in {"138", "138A", "140", "141"} for r in refs),
-    "cheating_breach_of_trust": lambda refs, t: any(r["act"] == "Penal Code" and r["section"] in {"405", "406", "409", "415", "417", "420"} for r in refs),
-    "crpc_bail_quashing": lambda refs, t: any(r["act"] == "Code of Criminal Procedure" and r["section"] in {"497", "498", "561A"} for r in refs),
+    "ni_act_138": lambda refs, t: any(r["act"] == "Negotiable Instruments Act" and _base(r) in {"138", "138A", "140", "141"} for r in refs),
+    "cheating_breach_of_trust": lambda refs, t: any(r["act"] == "Penal Code" and _base(r) in {"405", "406", "409", "415", "417", "420"} for r in refs),
+    "crpc_bail_quashing": lambda refs, t: any(r["act"] == "Code of Criminal Procedure" and _base(r) in {"497", "498", "561A"} for r in refs),
     "family": lambda refs, t: any(r["act"] in {"Family Courts Ordinance", "Muslim Family Laws Ordinance"} for r in refs)
     or bool(re.search(r"\bdower\b|den\s*mohr|\bkhula\b|\btalaq\b", t, re.I)),
-    "land": lambda refs, t: any(r["act"] in {"State Acquisition and Tenancy Act", "Specific Relief Act"} for r in refs)
-    or bool(_LAND_WORDS.search(t))
-    # the Transfer of Property Act alone is often a mortgage/banking case: count it only with land words
-    or (any(r["act"] == "Transfer of Property Act" for r in refs) and bool(_LAND_CONTEXT.search(t))),
+    "land": lambda refs, t: _is_land(refs, t),
 }
+
+
+def _is_land(refs: list[dict], text: str) -> bool:
+    """Weight, not a single mention. "Title Suit No." is the generic name of most civil suits in
+    Bangladesh, so it is not a land signal by itself; a criminal or contract case that merely
+    mentions a related civil suit, or cites the SAT Act once, is not a land judgment."""
+    strong = sum(1 for m in _LAND_SUIT.finditer(text) if not m.group(0).lower().startswith("title suit"))
+    sat = sum(r.get("count", 1) for r in refs if r["act"] == "State Acquisition and Tenancy Act")
+    sra = any(r["act"] == "Specific Relief Act" and _base(r) in _SRA_LAND for r in refs)
+    return sat >= 2 or (sra and strong >= 1) or strong >= 3
 QUOTE_CHARS = 600
 
 
 def _trim(quote: str, limit: int = QUOTE_CHARS) -> str:
-    """At most `limit` characters, cut at the last sentence end (never mid-sentence when avoidable)."""
+    """At most `limit` characters, cut at the last real sentence end (abbreviations do not count)."""
     if len(quote) <= limit:
         return quote
-    cut = max(quote.rfind(". ", 0, limit), quote.rfind("। ", 0, limit))
-    return quote[: cut + 1] if cut > limit // 3 else quote[:limit].rsplit(" ", 1)[0] + " …"
+    ends = [e for e in sentence_ends(quote) if limit // 3 < e <= limit]
+    return quote[: ends[-1]] if ends else quote[:limit].rsplit(" ", 1)[0] + " …"
 
 
 def _language(text: str) -> str:
@@ -85,6 +106,7 @@ def structure_one(pdf_bytes: bytes, row: dict, download: dict) -> dict:
         "bench": head.bench,
         "judgment_date": head.judgment_date.isoformat() if head.judgment_date else None,
         "date_source": head.date_source,
+        "date_flag": head.date_flag,
         "case_number": head.case_number or row["case_label"],
         "listing_case_label": row["case_label"],
         "parties_published": row["parties"],

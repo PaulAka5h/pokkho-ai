@@ -183,3 +183,121 @@ def test_garbled_sutonny_latin1_and_lost_glyph_bangla_are_detected():
     assert garbled("Avjøvni bv‡g ‡gvKÏgv `v‡qi Kiv nq| ‡h‡nZz Avmvgx ‡`vlx mve¨¯Í ©")
     assert garbled('Section 9 and 10 of the said Ain are as follows: ""৯৷ (১) এ , , , , , , , , , , , , গ , 14[ গ ই , এ গ , গ , ই ]৷')
     assert not garbled("The cheque was dishonoured, and notice was served on 01.01.2020, within time.")
+
+
+# --- fixes from the spot-check of 2026-12-15 (SAMPLE_DATA_NOT_REAL_LAW text) ---
+from app.precedents.sentences import split_sentences  # noqa: E402
+from app.precedents.structure import _AREA_RULES, _trim  # noqa: E402
+
+
+def test_sentences_do_not_split_on_legal_abbreviations():
+    text = ("Though the power under Section 561A i.e. the inherent power is wide, it is limited. "
+            "See e.g. s. 426 and ss. 497, 498 of the Code; art. 102 applies, viz. the writ power. "
+            "Mr. A.K.M. Rahman, J. agreed. The petition u/s. 561A is dismissed.")
+    assert split_sentences(text) == [
+        "Though the power under Section 561A i.e. the inherent power is wide, it is limited.",
+        "See e.g. s. 426 and ss. 497, 498 of the Code; art. 102 applies, viz. the writ power.",
+        "Mr. A.K.M. Rahman, J. agreed.",
+        "The petition u/s. 561A is dismissed.",
+    ]
+
+
+def test_trim_never_cuts_at_an_abbreviation():
+    quote = "Section 561A i.e. the inherent power does not empower bail to a convict. " + "x " * 400
+    assert _trim(quote).startswith("Section 561A i.e. the inherent power does not empower bail to a convict.")
+    assert not _trim(quote).endswith("i.e.")
+
+
+def _labels(text):
+    return {(r.act, r.label) for r in statute_refs(text)}
+
+
+def test_subsections_are_kept_with_their_section():
+    found = _labels("bail under section 426(2A) of the Code of Criminal Procedure was refused")
+    assert found == {("Code of Criminal Procedure", "s.426(2A)")}
+
+
+def test_subsection_digits_are_not_separate_sections():
+    found = _labels("exclusive jurisdiction under section 4(1) of the Criminal Law Amendment Act, 1958 and the Penal Code")
+    assert ("Penal Code", "s.1") not in found and ("Penal Code", "s.4") not in found
+
+
+def test_bare_numbers_without_a_marker_are_ignored():
+    found = _labels("Rules 1, 2, 26 and 27 apply; the Penal Code was amended in 2007. Section 109 of the Penal Code applies.")
+    assert found == {("Penal Code", "s.109")}
+
+
+def test_constitution_uses_articles():
+    found = _labels("a petition under Article 102 of the Constitution and articles 27, 31 of the Constitution")
+    assert found == {("Constitution of the People's Republic of Bangladesh", f"art.{n}") for n in ("102", "27", "31")}
+    assert _labels("section 102 of the Constitution") == set()
+
+
+def _land(text, refs=()):
+    return _AREA_RULES["land"]([{"act": a, "section": s} for a, s in refs], text)
+
+
+def test_land_needs_a_land_specific_signal():
+    contract = "The agreement for sale of the Mill was not performed; part performance under the Transfer of Property Act."
+    assert not _land(contract, [("Transfer of Property Act", "53A")])
+    assert not _land("a writ petition about land allotted to the factory")
+    assert not _land("a civil suit being Title Suit No. 33 of 2009 is pending")  # generic name of civil suits
+    assert not _land("one passing mention", [("State Acquisition and Tenancy Act", "20")])
+    assert _land("suit for declaration of title; entries in the S.A. khatian and R.S. khatian")
+    assert _land("pre-emption under section 96", [("State Acquisition and Tenancy Act", "96"), ("State Acquisition and Tenancy Act", "96")])
+    assert _land("a suit for recovery of khas possession", [("Specific Relief Act", "9")])
+    assert not _land("no land words", [("Specific Relief Act", "9")])
+    assert not _land("pre-emption", [("Specific Relief Act", "56")])
+
+
+def test_date_from_an_earlier_proceeding_is_never_the_judgment_date():
+    paras = [
+        "IN THE SUPREME COURT OF BANGLADESH APPELLATE DIVISION",
+        "Present: Mr. Justice Abul Kalam Sample",
+        "CRIMINAL PETITION FOR LEAVE TO APPEAL NO. 516 OF 2017",
+        "(From the judgment and order dated 07.04.2008 passed by the High Court Division)",
+        "Date of hearing: 10.01.2018",
+        "JUDGMENT",
+        "The facts are SAMPLE_DATA_NOT_REAL_LAW.",
+        "Accordingly, the petition is dismissed.",
+        "J. The 15th January, 2018",
+    ]
+    head = header(paras)
+    assert head.judgment_date == date(2018, 1, 15) and head.date_source == "signed"
+
+
+def test_date_earlier_than_case_year_is_flagged_not_saved():
+    paras = [
+        "APPELLATE DIVISION",
+        "CRIMINAL PETITION FOR LEAVE TO APPEAL NO. 516 OF 2017",
+        "Date of Judgment: 07.04.2008",
+        "JUDGMENT",
+        "SAMPLE_DATA_NOT_REAL_LAW.",
+    ]
+    head = header(paras)
+    assert head.judgment_date is None and head.date_source is None
+    assert head.date_flag == "date_before_case_year:2008-04-07<2017"
+
+
+def test_signed_date_without_space_after_comma_and_case_numbers_joined_by_with():
+    paras = [
+        "APPELLATE DIVISION",
+        "CIVIL PETITION FOR LEAVE TO APPEAL NOS.94 WITH 397 OF 2010.",
+        "(From the judgment and order dated 06.12.2009 passed in Civil Revision No.3492 of 2006)",
+        "JUDGMENT",
+        "SAMPLE_DATA_NOT_REAL_LAW. Accordingly, both the petitions are disposed of.",
+        "CJ. J. J. The 16th April,2012.",
+    ]
+    head = header(paras)
+    assert head.case_number == "CIVIL PETITION FOR LEAVE TO APPEAL No. 94 WITH 397 of 2010"
+    assert head.judgment_date == date(2012, 4, 16) and head.date_source == "signed"
+
+
+def test_reference_attaches_to_the_first_law_named_not_a_later_one():
+    found = _labels("under section 26(2) of the Emergency Power Rules, 2007 read with section 109 of the Penal Code")
+    assert found == {("Penal Code", "s.109")}
+
+
+def test_reference_does_not_borrow_the_act_of_the_next_reference():
+    found = _labels("an application under section 561A by the petitioner that a charge sheet under section 109 of the Penal Code was filed")
+    assert found == {("Penal Code", "s.109")}

@@ -34,23 +34,36 @@ ACTS: list[tuple[str, int | None, re.Pattern[str]]] = [
     ("Artha Rin Adalat Ain", 2003, re.compile(r"artha\s+rin\s+adalat\s+ain", re.I)),
     ("Constitution of the People's Republic of Bangladesh", 1972, re.compile(r"\bconstitution\b", re.I)),
 ]
+# A marker word is required; "s." / "ss." only as standalone words ("u/s 138" too).
 _SECTION = re.compile(
-    r"\b(?:sections?|ss?\.|articles?|arts?\.|ধারা)\s*((?:\d{1,3}[A-Z]{0,2}(?:\(\w{1,4}\))*(?:\s*(?:,|and|&|/|or|read\s+with)\s*)?){1,6})",
+    r"(?:\b(?:sections?|articles?|arts?\.|secs?\.)|(?<![A-Za-z])ss?\.|\bu/s\.?|ধারা)\s*"
+    r"((?:\d{1,3}[A-Z]{0,2}(?:\([0-9A-Za-z]{1,4}\))*(?:\s*(?:,|and|&|/|or)\s*(?=\d))?){1,6})",
     re.I,
 )
-_NUMBER = re.compile(r"\d{1,3}[A-Z]{0,2}")
+# One reference: the number with its sub-sections kept together ("426(2A)", "9(1)").
+_TOKEN = re.compile(r"(\d{1,3}[A-Z]{0,2})((?:\([0-9A-Za-z]{1,4}\))*)")
 _ACT_WINDOW = 110
+_FIRST_LAW = re.compile(
+    r"\b(?:Rules?|Regulations?|Ordinance|Act|Ain|Code|Constitution|Order)\b|\bCr\.?\s?P\.?\s?C\b|\bC\.?\s?P\.?\s?C\b|\bP\.\s?C\b",
+    re.I,
+)
 
 
 @dataclass(frozen=True)
 class StatuteRef:
     act: str
     year: int | None
-    section: str
+    section: str  # e.g. "426(2A)"
+    unit: str  # "section" | "article"
     count: int
 
+    @property
+    def label(self) -> str:
+        return f"{'art.' if self.unit == 'article' else 's.'}{self.section}"
+
     def to_dict(self) -> dict:
-        return {"act": self.act, "year": self.year, "section": self.section, "count": self.count}
+        return {"act": self.act, "year": self.year, "section": self.section, "unit": self.unit,
+                "label": self.label, "count": self.count}
 
 
 def citations(text: str) -> list[str]:
@@ -64,18 +77,31 @@ def citations(text: str) -> list[str]:
 
 
 def statute_refs(text: str) -> list[StatuteRef]:
-    """Section mentions tied to a known Act named within the next ~110 characters."""
-    counts: Counter[tuple[str, int | None, str]] = Counter()
+    """Section/article mentions tied to a known Act named within the next ~110 characters."""
+    counts: Counter[tuple[str, int | None, str, str]] = Counter()
     for match in _SECTION.finditer(text):
         window = text[match.end(): match.end() + _ACT_WINDOW]
         cut = re.search(r"[.;]\s+[A-Z]", window)
         window = window[: cut.start()] if cut else window
-        act = next(((name, year) for name, year, pattern in ACTS if pattern.search(window)), None)
+        # The Act must be named before the next section/article marker, which starts its own reference.
+        nxt = _SECTION.search(window)
+        window = window[: nxt.start()] if nxt else window
+        # Attach only to the FIRST law named: "section 26(2) of the Emergency Power Rules, 2007 ... Penal Code"
+        # belongs to the Rules (not a known Act), never to the Penal Code further on.
+        hits = [(m.start(), m.end(), name, year) for name, year, pattern in ACTS for m in [pattern.search(window)] if m]
+        act = None
+        if hits:
+            start, end, name, year = min(hits)
+            other = next((o for o in _FIRST_LAW.finditer(window)
+                          if not any(h[0] <= o.start() < h[1] for h in hits)), None)
+            act = None if other is not None and other.start() < start else (name, year)
         if act is None:
             continue
-        is_article = match.group(0).lower().startswith(("art",))
-        if is_article != act[0].startswith("Constitution"):
+        is_article = match.group(0).lower().startswith("art")
+        is_constitution = act[0].startswith("Constitution")
+        if is_article != is_constitution:
             continue
-        for number in _NUMBER.findall(match.group(1)):
-            counts[(act[0], act[1], number.upper())] += 1
-    return [StatuteRef(a, y, s, n) for (a, y, s), n in counts.most_common()]
+        unit = "article" if is_constitution else "section"
+        for number, subs in _TOKEN.findall(match.group(1)):
+            counts[(act[0], act[1], (number.upper() + subs), unit)] += 1
+    return [StatuteRef(a, y, s, u, n) for (a, y, s, u), n in counts.most_common()]
