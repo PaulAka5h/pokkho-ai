@@ -177,3 +177,9 @@ def test_hard_wrapped_listing_summary_is_rejoined_into_whole_sentences():
     held = [text[s.start: s.end] for s in segments if s.kind == "held"]
     assert held == ["In our view the complainant proved service of notice, so the conviction stands. "
                     "The High Court Division rightly refused to interfere with the conviction."]
+
+
+def test_garbled_sutonny_latin1_and_lost_glyph_bangla_are_detected():
+    assert garbled("Avjøvni bv‡g ‡gvKÏgv `v‡qi Kiv nq| ‡h‡nZz Avmvgx ‡`vlx mve¨¯Í ©")
+    assert garbled('Section 9 and 10 of the said Ain are as follows: ""৯৷ (১) এ , , , , , , , , , , , , গ , 14[ গ ই , এ গ , গ , ই ]৷')
+    assert not garbled("The cheque was dishonoured, and notice was served on 01.01.2020, within time.")

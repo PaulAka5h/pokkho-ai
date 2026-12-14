@@ -23,11 +23,23 @@ _QUOTED = re.compile(r"^\s*[“\"‘']")
 _HEADING_PREFIX = re.compile(r"^(?:J\s*U\s*D\s*G\s*(?:E\s*)?M\s*E\s*N\s*T|O\s*R\s*D\s*E\s*R)\s*[:.]?\s*(?:[A-Z][\w.\s]{2,60}?,\s*C?\.?J\s*[:.]\s*)?")
 _NUM = r"(?:\(?\d{1,3}\)?[.)]\s*)?"
 _GARBLED = re.compile(r"[\u0180-\u02af\u0300-\u036f\u2c60-\u2c7f]")
+# SutonnyMJ and similar legacy Bangla fonts map letters onto Latin-1 symbols (‡ † ª © ¯ ¨ ...).
+_LEGACY_LATIN1 = re.compile(r"[‡†ª©¯¨ÒÎÿ¯¶¸¹º¼½¾×÷]")
+_BANGLA = re.compile(r"[\u0980-\u09ff]")
 
 
 def garbled(para: str) -> bool:
-    """Legacy-font Bangla (e.g. SutonnyMJ) extracts as Latin-Extended soup: never quote it."""
-    return len(_GARBLED.findall(para)) >= max(3, len(para) // 60)
+    """Text that did not extract as real words: never quote it.
+
+    - legacy-font Bangla extracted as Latin-Extended or Latin-1 symbol soup;
+    - Bangla with lost glyphs ("৯৷ (১) এ , , , , গ"): few Bangla letters per comma/space.
+    """
+    if len(_GARBLED.findall(para)) >= max(3, len(para) // 60):
+        return True
+    if len(_LEGACY_LATIN1.findall(para)) >= max(3, len(para) // 80):
+        return True
+    bangla = len(_BANGLA.findall(para))
+    return bangla >= 5 and bangla < para.count(",") * 2
 
 
 _ORDER = re.compile(
