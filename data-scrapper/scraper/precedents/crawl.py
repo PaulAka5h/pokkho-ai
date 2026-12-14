@@ -127,11 +127,11 @@ def select_candidates(target: int) -> None:
     )
 
 
-def download(client: PoliteClient, limit: int) -> None:
+def download(client: PoliteClient, limit: int, queue: Path = CANDIDATES) -> None:
     PDFS.mkdir(parents=True, exist_ok=True)
     done = {d["pdf_url"] for d in _read_jsonl(DOWNLOADS)}
     fetched = 0
-    for row in _read_jsonl(CANDIDATES):
+    for row in _read_jsonl(queue):
         if fetched >= limit:
             break
         if row["pdf_url"] in done:
@@ -165,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("command", choices=["listings", "manifest", "select", "download"])
     parser.add_argument("--limit", type=int, default=50, help="PDFs to fetch in this run (download)")
     parser.add_argument("--target", type=int, default=400, help="candidates to select (select)")
+    parser.add_argument("--queue", type=Path, default=None, help="download from this JSONL of listing rows instead of candidates.jsonl")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     ROOT.mkdir(parents=True, exist_ok=True)
@@ -176,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             client = PoliteClient()
             try:
-                crawl_listings(client) if args.command == "listings" else download(client, args.limit)
+                crawl_listings(client) if args.command == "listings" else download(client, args.limit, args.queue or CANDIDATES)
             finally:
                 log.info("requests made: %s", client.requests_made)
     except StopCrawl as stop:
