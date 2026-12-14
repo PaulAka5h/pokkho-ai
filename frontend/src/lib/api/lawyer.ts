@@ -780,6 +780,7 @@ function toAnalysis(row: Api["AnalysisOut"]): CaseAnalysis {
     precedentNote: row.precedent_note,
     warnings: row.warnings,
     precedents: (row.precedents ?? []).map(toPrecedent),
+    precedentsSearched: row.precedents_searched ?? false,
   };
 }
 

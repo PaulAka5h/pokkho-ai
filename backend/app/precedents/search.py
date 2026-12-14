@@ -8,6 +8,7 @@ overruled)" status note. Query and judgment text are never logged.
 """
 
 import logging
+import re
 from dataclasses import asdict, dataclass
 from datetime import date
 from uuid import UUID
@@ -15,14 +16,22 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.precedents.refs import ACTS
 from app.rag.embed.worker import vector_literal
 
 logger = logging.getLogger(__name__)
 
 RRF_K = 30
 DENSE_WEIGHT = 1.5
-CANDIDATES = 50
+CANDIDATES = 200  # chunks per side; the statute gate then filters judgments
 MAX_PRECEDENTS = 3
+# Keep only results whose fused score is at least this share of the best one (tuned on the
+# 24-pattern eval, DOCS/precedents_eval.md): a weak card is worse than none.
+SCORE_CUT = 0.6
+NONE_FOUND = "No precedent in knowledge base"
+# Mentions of the shared section a judgment needs. Eval (DOCS/precedents_eval.md): 2 dropped the only
+# family card and a land card while leaving most off-issue cheating cards, so 1 is kept.
+MIN_MENTIONS = 1
 NO_DATE = "Date not stated in judgment"
 MODEL_MISMATCH_WARNING = "precedents_model_mismatch: precedent chunks are embedded with another model; none shown"
 UNAVAILABLE_WARNING = "precedents_unavailable: the precedents database could not be searched; none shown"
@@ -39,6 +48,13 @@ _SPARSE = text(
        WHERE CAST(q.query AS text) <> '' AND c.tsv @@ q.query
        ORDER BY ts_rank_cd(c.tsv, q.query, 32) DESC LIMIT :k"""
 )
+_SHARED = text(
+    """SELECT DISTINCT r.judgment_id FROM public.statute_refs r
+       JOIN unnest(CAST(:acts AS text[]), CAST(:sections AS text[])) AS c(act, section)
+         ON r.act = c.act AND substring(r.section from '^[0-9]{1,3}[A-Z]{0,2}') = c.section
+       JOIN public.judgments j ON j.id = r.judgment_id
+       WHERE r.unit = 'section' AND r.mention_count >= :min_mentions AND r.judgment_id = ANY(CAST(:ids AS uuid[])) AND j.areas && CAST(:areas AS text[])"""
+)
 _JUDGMENTS = text(
     """SELECT j.id, j.case_number, j.division, j.judgment_date, j.bench, j.parties_display, j.areas, j.source_url,
               j.status_note, s.id AS segment_id, s.kind, s.display_text
@@ -52,6 +68,54 @@ _RECHECK = text(
     """SELECT s.id, s.display_text, j.status_note FROM public.segments s JOIN public.judgments j ON j.id = s.judgment_id
        WHERE s.id = ANY(CAST(:ids AS uuid[])) AND s.superseded_at IS NULL AND j.review_status = 'approved'"""
 )
+
+
+# Bangla Act titles as the app's legal KB names them -> the precedents' canonical Act names.
+_BANGLA_ACTS = {
+    "হস্তান্তরযোগ্য দলিল": "Negotiable Instruments Act", "ফৌজদারী কার্যবিধি": "Code of Criminal Procedure",
+    "দণ্ডবিধি": "Penal Code", "দেওয়ানী কার্যবিধি": "Code of Civil Procedure", "সুনির্দিষ্ট প্রতিকার": "Specific Relief Act",
+    "রাষ্ট্রীয় অধিগ্রহণ ও প্রজাস্বত্ব": "State Acquisition and Tenancy Act", "পারিবারিক আদালত": "Family Courts Ordinance",
+    "মুসলিম পারিবারিক আইন": "Muslim Family Laws Ordinance",
+}
+# Bangla digits and section-suffix letters (৫৬১ক = 561A).
+_BN_DIGITS = str.maketrans({**{b: str(i) for i, b in enumerate("০১২৩৪৫৬৭৮৯")}, "ক": "A", "খ": "B", "গ": "C"})
+_SECTION_BASE = re.compile(r"\d{1,3}[A-Z]{0,2}")
+# The five pilot areas by statute (same rules as app.precedents.structure._AREA_RULES).
+_AREA_OF = [
+    ("ni_act_138", "Negotiable Instruments Act", {"138", "138A", "140", "141"}),
+    ("cheating_breach_of_trust", "Penal Code", {"405", "406", "409", "415", "417", "420"}),
+    ("crpc_bail_quashing", "Code of Criminal Procedure", {"497", "498", "561A"}),
+    ("family", "Family Courts Ordinance", None),
+    ("family", "Muslim Family Laws Ordinance", None),
+    ("land", "State Acquisition and Tenancy Act", None),
+    ("land", "Specific Relief Act", {"8", "9", "42"}),
+]
+
+
+def canonical_act(title: str | None) -> str | None:
+    if not title:
+        return None
+    for bangla, name in _BANGLA_ACTS.items():
+        if bangla in title:
+            return name
+    return next((name for name, _, pattern in ACTS if pattern.search(title) and not name.startswith("Constitution")),
+                None)
+
+
+def cited_statutes(citations: list[tuple[str | None, str | None]]) -> list[tuple[str, str]]:
+    """(act title, section) of verified citations -> (canonical Act, base section), unknown Acts dropped."""
+    out = []
+    for title, section in citations:
+        act = canonical_act(title)
+        match = _SECTION_BASE.match((section or "").translate(_BN_DIGITS).strip().upper())
+        if act and match and (act, match.group(0)) not in out:
+            out.append((act, match.group(0)))
+    return out
+
+
+def areas_of(statutes: list[tuple[str, str]]) -> set[str]:
+    return {area for act, section in statutes for area, area_act, sections in _AREA_OF
+            if act == area_act and (sections is None or section in sections)}
 
 
 @dataclass(frozen=True)
@@ -97,18 +161,31 @@ def fuse(dense: list[tuple[UUID, UUID, float]], sparse: list[tuple[UUID, UUID]])
 
 
 async def search_precedents(session: AsyncSession, query: str, vector: list[float], model: str, version: int,
-                            min_similarity: float, limit: int = MAX_PRECEDENTS) -> tuple[list[Precedent], list[str]]:
+                            statutes: list[tuple[str, str]], limit: int = MAX_PRECEDENTS,
+                            score_cut: float = SCORE_CUT,
+                            min_mentions: int = MIN_MENTIONS) -> tuple[list[Precedent], list[str]]:
+    """Judgments that (1) share an Act + section with the analysis's verified citations (structured
+    statute_refs), (2) are in an area those citations belong to, ranked by (3) RRF of vector and
+    'simple' full-text ranks, and (4) within `score_cut` of the best. No citations in a pilot
+    area -> no precedents: zero cards are better than a weak one."""
+    areas = areas_of(statutes)
+    if not areas:
+        return [], []
     models = {(r[0], r[1]) for r in (await session.execute(_MODELS)).all()}
     if models and models != {(model, version)}:
         return [], [MODEL_MISMATCH_WARNING]
     dense = [(r.id, r.judgment_id, float(r.similarity)) for r in (await session.execute(
         _DENSE, {"v": vector_literal(vector), "m": model, "ver": version, "k": CANDIDATES})).all()]
     sparse = [(r.id, r.judgment_id) for r in (await session.execute(_SPARSE, {"q": query, "k": CANDIDATES})).all()]
-    # Relevance needs semantic support: a keyword-only match never brings a judgment in.
-    ranked = sorted(((j, e) for j, e in fuse(dense, sparse).items() if e["similarity"] >= min_similarity),
-                    key=lambda item: item[1]["score"], reverse=True)[:limit]
+    fused = fuse(dense, sparse)
+    shared = {r[0] for r in (await session.execute(_SHARED, {
+        "acts": [a for a, _ in statutes], "sections": [sec for _, sec in statutes], "ids": list(fused),
+        "areas": sorted(areas), "min_mentions": min_mentions})).all()}
+    ranked = sorted(((j, e) for j, e in fused.items() if j in shared), key=lambda item: item[1]["score"], reverse=True)
     if not ranked:
         return [], []
+    best = ranked[0][1]["score"]
+    ranked = [(j, e) for j, e in ranked if e["score"] >= score_cut * best][:limit]
     rows = {r.id: r for r in (await session.execute(_JUDGMENTS, {"ids": [j for j, _ in ranked]})).all()}
     found = []
     for judgment_id, entry in ranked:

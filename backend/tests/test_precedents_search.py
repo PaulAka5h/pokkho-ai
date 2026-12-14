@@ -21,7 +21,8 @@ from app.case_analysis.analyzer import FactInput
 from app.client_summaries import service as summaries
 from app.precedents.db import create_precedents_engine, precedents_factory
 from app.precedents.search import (
-    MODEL_MISMATCH_WARNING, NO_DATE, UNAVAILABLE_WARNING, Precedent, fuse, search_precedents, verify_precedents,
+    MODEL_MISMATCH_WARNING, NO_DATE, UNAVAILABLE_WARNING, Precedent, areas_of, cited_statutes, fuse,
+    search_precedents, verify_precedents,
 )
 
 LOADER = os.environ.get("PRECEDENTS_TEST_LOADER_URL")
@@ -70,9 +71,21 @@ def test_precedents_never_fail_an_analysis():
             raise OSError("db down")
 
     facts = [FactInput(uuid.uuid4(), "SAMPLE_DATA_NOT_REAL_LAW fact", "event", "lawyer_entered", "confirmed")]
-    thresholds = service.Thresholds(0.8, 0.0)
-    assert asyncio.run(service._related_precedents(None, facts, _Embedder(), thresholds)) == ([], [])
-    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), thresholds)) == ([], [UNAVAILABLE_WARNING])
+    cited = [("The Negotiable Instruments Act, 1881", "138")]
+    assert asyncio.run(service._related_precedents(None, facts, _Embedder(), cited)) == ([], [])
+    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), cited)) == ([], [UNAVAILABLE_WARNING])
+    # No verified citation in a pilot area: no search at all, zero cards.
+    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), [("Labour Act, 2006", "26")])) == ([], [])
+
+
+def test_cited_statutes_map_titles_sections_and_areas():
+    cited = cited_statutes([("The Negotiable Instruments Act, 1881", "138(1)"), ("ফৌজদারী কার্যবিধি, ১৮৯৮", "৫৬১ক"),
+                            ("রাষ্ট্রীয় অধিগ্রহণ ও প্রজাস্বত্ব আইন", "৯৬"), ("Bangladesh Labour Act, 2006", "26"),
+                            (None, "1"), ("Penal Code", None)])
+    assert cited == [("Negotiable Instruments Act", "138"), ("Code of Criminal Procedure", "561A"),
+                     ("State Acquisition and Tenancy Act", "96")]
+    assert areas_of(cited) == {"ni_act_138", "crpc_bail_quashing", "land"}
+    assert areas_of([("Penal Code", "302")]) == set() and areas_of([("Penal Code", "420")]) == {"cheating_breach_of_trust"}
 
 
 def test_client_summary_input_never_carries_precedents():
@@ -118,17 +131,18 @@ def test_analysis_output_returns_precedents_and_defaults_to_empty():
             "precedent_note": "", "verification_summary": {}, "warnings": []}
     assert service.to_out({**row, "result": base})["precedents"] == []  # rows from before step 6
     assert service.to_out({**row, "result": {**base, "precedents": [{"x": 1}]}})["precedents"] == [{"x": 1}]
+    assert service.to_out({**row, "result": base})["precedents_searched"] is False
 
 
 # --- local precedents test DB --------------------------------------------------------------------
 
 async def _sample(loader: asyncpg.Connection, tag: str, approved: bool, quote: str, vector: list[float],
-                  dated: bool = True) -> uuid.UUID:
+                  dated: bool = True, section: str = "138") -> uuid.UUID:
     sha = hashlib.sha256(tag.encode()).hexdigest()
     judgment = await loader.fetchval(
         """INSERT INTO public.judgments (sha256, source_url, division, case_number, judgment_date, date_source, bench,
              parties_published, parties_display, areas, language, structuring, full_text, text_sha256)
-           VALUES ($1, $2, 'AD', $3, $4, $5, ARRAY['A Sample'], 'A vs B', 'A v. B', ARRAY['land'], 'en', 'rule',
+           VALUES ($1, $2, 'AD', $3, $4, $5, ARRAY['A Sample'], 'A vs B', 'A v. B', ARRAY['ni_act_138'], 'en', 'rule',
                    'SAMPLE_DATA_NOT_REAL_LAW', $1) RETURNING id""",
         sha, f"https://www.supremecourt.gov.bd/resources/documents/{tag}.pdf", f"SAMPLE {tag}",
         __import__("datetime").date(2020, 1, 1) if dated else None, "judgment" if dated else None)
@@ -143,6 +157,9 @@ async def _sample(loader: asyncpg.Connection, tag: str, approved: bool, quote: s
         """INSERT INTO public.chunks (judgment_id, chunk_index, text, token_count, embedding, embedding_model, embedding_version)
            VALUES ($1, 0, $2, 5, $3::vector, $4, $5)""",
         judgment, f"SAMPLE_DATA_NOT_REAL_LAW zqx{tag}", "[" + ",".join(map(str, vector)) + "]", MODEL, VERSION)
+    await loader.execute(
+        "INSERT INTO public.statute_refs (judgment_id, act, act_year, section, mention_count, unit) "
+        "VALUES ($1, 'Negotiable Instruments Act', 1881, $2, 2, 'section')", judgment, section)
     if approved:
         batch = await loader.fetchval(
             "INSERT INTO public.review_batches (action, judgment_count, sample_checked, note, reviewer) "
@@ -159,19 +176,23 @@ async def _run_search_scenario() -> dict:
     try:
         approved = await _sample(loader, f"ok{tag}", True, "SAMPLE held quote.", _axis(axis), dated=False)
         pending = await _sample(loader, f"pe{tag}", False, "SAMPLE pending quote.", _axis(axis))
+        other_section = await _sample(loader, f"os{tag}", True, "SAMPLE other quote.", _axis(axis), section="141")
     finally:
         await loader.close()
     engine = create_precedents_engine(READER.replace("postgresql://", "postgresql+asyncpg://"))
     try:
         async with async_sessionmaker(engine)() as session:
-            found, warnings = await search_precedents(session, "unrelated words", _axis(axis), MODEL, VERSION, 0.99)
-            mismatch = await search_precedents(session, "x", _axis(axis), "other-model", 1, 0.0)
+            cited = [("Negotiable Instruments Act", "138")]
+            found, warnings = await search_precedents(session, "unrelated words", _axis(axis), MODEL, VERSION, cited)
+            mismatch = await search_precedents(session, "x", _axis(axis), "other-model", 1, cited)
+            out_of_area = await search_precedents(session, "x", _axis(axis), MODEL, VERSION, [("Penal Code", "302")])
             tampered = [Precedent(**{**p.__dict__, "quote": p.quote + " extra"}) for p in found]
             verified = await verify_precedents(session, found)
             rejected = await verify_precedents(session, tampered)
     finally:
         await engine.dispose()
-    return {"approved": approved, "pending": pending, "found": found, "warnings": warnings, "mismatch": mismatch,
+    return {"approved": approved, "pending": pending, "other_section": other_section, "out_of_area": out_of_area,
+            "found": found, "warnings": warnings, "mismatch": mismatch,
             "verified": verified, "rejected": rejected}
 
 
@@ -180,6 +201,8 @@ def test_reader_search_returns_only_approved_live_quotes():
     r = asyncio.run(_run_search_scenario())
     ids = [p.judgment_id for p in r["found"]]
     assert r["approved"] in ids and r["pending"] not in ids and len(ids) <= 3 and r["warnings"] == []
+    assert r["other_section"] not in ids  # approved and similar, but shares no cited section: gated out
+    assert r["out_of_area"] == ([], [])
     hit = next(p for p in r["found"] if p.judgment_id == r["approved"])
     assert hit.quote == "SAMPLE held quote." and hit.judgment_date == NO_DATE
     assert "may be overruled" in hit.status_note

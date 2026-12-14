@@ -464,6 +464,8 @@ export type CaseAnalysis = {
   warnings: string[];
   /** Related approved judgments (precedents pilot, lawyer only). Retrieved sources, not AI conclusions. */
   precedents: Precedent[];
+  /** Precedent search ran for this version (feature on); empty + searched = "No precedent in knowledge base". */
+  precedentsSearched: boolean;
 };
 
 export type Precedent = {

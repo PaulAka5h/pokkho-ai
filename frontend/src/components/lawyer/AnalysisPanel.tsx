@@ -1,4 +1,7 @@
-import { AnalysisRunControls, type SourceOption } from "@/components/lawyer/AnalysisRunControls";
+import {
+  AnalysisRunControls,
+  type SourceOption,
+} from "@/components/lawyer/AnalysisRunControls";
 import { PrecedentList } from "@/components/lawyer/PrecedentList";
 import { ProvenanceBlock } from "@/components/lawyer/ProvenanceBlock";
 import { VersionComparison } from "@/components/lawyer/VersionComparison";
@@ -31,7 +34,9 @@ function FindingCard({ finding, copy }: { finding: Finding; copy: AiCopy }) {
   return (
     <li className="border-t border-[color:var(--color-border)] py-3 first:border-0">
       <div className="flex flex-wrap items-center gap-2">
-        <b className="text-[11px] text-[color:var(--color-ink)]">{finding.claim}</b>
+        <b className="text-[11px] text-[color:var(--color-ink)]">
+          {finding.claim}
+        </b>
         <StrengthBadge strength={finding.strength} copy={copy} />
         <VerificationBadge verification={finding.verification} copy={copy} />
       </div>
@@ -41,8 +46,13 @@ function FindingCard({ finding, copy }: { finding: Finding; copy: AiCopy }) {
           <span className="field-label">{copy.elements}</span>
           <ul className="mt-1 grid gap-1">
             {finding.elements.map((element, index) => (
-              <li key={index} className="flex flex-wrap items-start gap-2 text-[10px]">
-                <Pill tone={elementTone[element.status]}>{copy.elementStatus[element.status]}</Pill>
+              <li
+                key={index}
+                className="flex flex-wrap items-start gap-2 text-[10px]"
+              >
+                <Pill tone={elementTone[element.status]}>
+                  {copy.elementStatus[element.status]}
+                </Pill>
                 <span className="min-w-0 flex-1 break-words text-[color:var(--color-text)]">
                   {element.element}
                 </span>
@@ -73,8 +83,8 @@ function MoveNode({ move, copy }: { move: StrategyMove; copy: AiCopy }) {
           </div>
         </summary>
         <p className="mt-2 text-[9px] text-[color:var(--color-muted)]">
-          {copy.risk}: {copy.level[move.risk]} · {copy.cost}: {copy.level[move.cost]} · {copy.time}:{" "}
-          {copy.level[move.time]}
+          {copy.risk}: {copy.level[move.risk]} · {copy.cost}:{" "}
+          {copy.level[move.cost]} · {copy.time}: {copy.level[move.time]}
         </p>
         {move.legalBasis.length > 0 ? (
           <div className="mt-2">
@@ -119,10 +129,15 @@ export function AnalysisPanel({
 }) {
   const disabled = locked || demo;
   const { analysis, strategy } = intelligence;
-  const latest = { analysis: intelligence.latestAnalysisVersion, strategy: intelligence.latestStrategyVersion };
+  const latest = {
+    analysis: intelligence.latestAnalysisVersion,
+    strategy: intelligence.latestStrategyVersion,
+  };
   // Links keep the other panel's chosen version, so picking an analysis version does not reset the strategy.
-  const analysisHref = (version: number) => versionHref(version, strategy?.version ?? null, latest);
-  const strategyHref = (version: number) => versionHref(analysis?.version ?? null, version, latest);
+  const analysisHref = (version: number) =>
+    versionHref(version, strategy?.version ?? null, latest);
+  const strategyHref = (version: number) =>
+    versionHref(analysis?.version ?? null, version, latest);
   return (
     <>
       <div className="panel col-span-full">
@@ -133,12 +148,16 @@ export function AnalysisPanel({
           </div>
           {analysis ? (
             <span className="count-chip">
-              {format(copy.version, { number: numberFor(language, analysis.version) })}
+              {format(copy.version, {
+                number: numberFor(language, analysis.version),
+              })}
             </span>
           ) : null}
         </div>
         {demo ? (
-          <p className="mt-3 text-[10px] text-[color:var(--color-muted)]">{copy.demoOnly}</p>
+          <p className="mt-3 text-[10px] text-[color:var(--color-muted)]">
+            {copy.demoOnly}
+          </p>
         ) : null}
 
         {analysis ? (
@@ -171,9 +190,16 @@ export function AnalysisPanel({
                 {copy.deltaNote}
               </p>
             ) : null}
-            <DraftNotice copy={copy} aiMock={analysis.aiMock} provider={analysis.provider} />
+            <DraftNotice
+              copy={copy}
+              aiMock={analysis.aiMock}
+              provider={analysis.provider}
+            />
             {analysis.keywordOnly ? (
-              <p role="status" className="mt-3 text-[10px] font-semibold text-[#806b43]">
+              <p
+                role="status"
+                className="mt-3 text-[10px] font-semibold text-[#806b43]"
+              >
                 {copy.keywordOnly}
               </p>
             ) : null}
@@ -188,12 +214,23 @@ export function AnalysisPanel({
                 <FindingCard key={index} finding={finding} copy={copy} />
               ))}
             </ul>
-            <TextList title={copy.missingInfo} items={analysis.missingInformation} />
-            <PrecedentList precedents={analysis.precedents} language={language} />
-            <p className="mt-2 text-[9px] text-[color:var(--color-muted)]">{analysis.precedentNote}</p>
+            <TextList
+              title={copy.missingInfo}
+              items={analysis.missingInformation}
+            />
+            <PrecedentList
+              precedents={analysis.precedents}
+              searched={analysis.precedentsSearched}
+              language={language}
+            />
+            <p className="mt-2 text-[9px] text-[color:var(--color-muted)]">
+              {analysis.precedentNote}
+            </p>
           </>
         ) : (
-          <p className="mt-4 text-[10px] text-[color:var(--color-muted)]">{copy.noAnalysis}</p>
+          <p className="mt-4 text-[10px] text-[color:var(--color-muted)]">
+            {copy.noAnalysis}
+          </p>
         )}
 
         <AnalysisRunControls
@@ -213,7 +250,9 @@ export function AnalysisPanel({
           </div>
           {strategy ? (
             <span className="count-chip">
-              {format(copy.version, { number: numberFor(language, strategy.version) })}
+              {format(copy.version, {
+                number: numberFor(language, strategy.version),
+              })}
             </span>
           ) : null}
         </div>
@@ -226,7 +265,11 @@ export function AnalysisPanel({
               provenance={strategy.provenance}
               builtFrom={{
                 version: strategy.analysisVersion,
-                href: versionHref(strategy.analysisVersion, strategy.version, latest),
+                href: versionHref(
+                  strategy.analysisVersion,
+                  strategy.version,
+                  latest,
+                ),
               }}
               language={language}
               copy={copy}
@@ -247,20 +290,33 @@ export function AnalysisPanel({
                 copy={copy}
               />
             ) : null}
-            <DraftNotice copy={copy} aiMock={strategy.aiMock} provider={strategy.provider} />
+            <DraftNotice
+              copy={copy}
+              aiMock={strategy.aiMock}
+              provider={strategy.provider}
+            />
             {strategy.status !== "succeeded" ? (
-              <p className="mt-3 text-[10px] font-semibold text-[#806b43]">{copy.insufficient}</p>
+              <p className="mt-3 text-[10px] font-semibold text-[#806b43]">
+                {copy.insufficient}
+              </p>
             ) : null}
             <ul className="mt-2">
               {strategy.moves.map((move) => (
                 <MoveNode key={move.id} move={move} copy={copy} />
               ))}
             </ul>
-            <TextList title={copy.missingInfo} items={strategy.missingInformation} />
-            <p className="mt-2 text-[9px] text-[color:var(--color-muted)]">{strategy.precedentNote}</p>
+            <TextList
+              title={copy.missingInfo}
+              items={strategy.missingInformation}
+            />
+            <p className="mt-2 text-[9px] text-[color:var(--color-muted)]">
+              {strategy.precedentNote}
+            </p>
           </>
         ) : (
-          <p className="mt-4 text-[10px] text-[color:var(--color-muted)]">{copy.noStrategy}</p>
+          <p className="mt-4 text-[10px] text-[color:var(--color-muted)]">
+            {copy.noStrategy}
+          </p>
         )}
 
         <div className="mt-4">

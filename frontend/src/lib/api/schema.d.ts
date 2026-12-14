@@ -2400,6 +2400,12 @@ export interface components {
              * @description Related approved judgments (PRECEDENTS_ENABLED only). Retrieved, not AI conclusions; status not verified.
              */
             precedents?: components["schemas"]["PrecedentOut"][];
+            /**
+             * Precedents Searched
+             * @description Precedent search ran for this version; with an empty list the UI says 'No precedent in knowledge base'
+             * @default false
+             */
+            precedents_searched: boolean;
             provenance: components["schemas"]["Provenance"];
             /**
              * Review Status

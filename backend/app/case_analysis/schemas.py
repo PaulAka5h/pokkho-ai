@@ -176,6 +176,8 @@ class AnalysisOut(BaseModel):
     warnings: list[str]
     precedents: list[PrecedentOut] = Field(default_factory=list, description=(
         "Related approved judgments (PRECEDENTS_ENABLED only). Retrieved, not AI conclusions; status not verified."))
+    precedents_searched: bool = Field(default=False, description=(
+        "Precedent search ran for this version; with an empty list the UI says 'No precedent in knowledge base'"))
     provenance: Provenance
     review_status: Literal["draft"] = Field(default="draft", description="AI output is a draft (Rule 5)")
     created_by: UUID
