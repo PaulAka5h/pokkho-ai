@@ -920,6 +920,16 @@ permission is confirmed. Source research: `DOCS/precedents_source_research.md`.
 - **Size** (`app.precedents.sizing`, measured on local Postgres with HNSW and GIN): 31 judgments =
   406 chunks = 4.6 MB, projected **57 MB for 400** (about 6% of Neon's 1 GB free plan; the stop line
   is 500 MB).
-- **Not done yet:** the precedents DB and its migrations (step 4), retrieval, verifier, UI, approval,
+- **Step 4, precedents DB schema:**
+  - setup: separate Alembic config `backend/alembic_precedents.ini`, migration
+    **`p0001_precedents_base`** (its own single head; the app DB head is unchanged), run with
+    `uv run alembic -c alembic_precedents.ini upgrade head` from `backend/`;
+  - access: RLS forced. The reader sees approved judgments only and never `full_text`; the loader
+    cannot delete; review batches are append-only;
+  - test: `backend/tests/test_precedents_db.py` runs against a local migrated test DB
+    (`PRECEDENTS_TEST_LOADER_URL` / `PRECEDENTS_TEST_READER_URL`) and is skipped otherwise. It
+    passed locally, along with the guards (wrong role, app database) and a downgrade and upgrade
+    round trip.
+- **Not done yet:** the loader into the precedents DB, retrieval, verifier, UI, approval,
   eval, the LLM segmenting fallback, and family-case redaction on real data (no family judgment in
   the first 50). Neon setup: `deploy/neon_precedents_setup.md`.

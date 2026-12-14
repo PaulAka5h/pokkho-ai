@@ -49,8 +49,8 @@ SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname LIKE 'prec_%'
 -- all three: rolsuper f, rolbypassrls f
 ```
 
-The table grants and the reader's row restriction (approved, not withdrawn) are created by the
-precedents migrations (step 4 of the pilot), not by hand.
+The table grants and the reader's row restriction (approved judgments only, never the full text
+column) are created by the precedents migrations (step 5 below), not by hand.
 
 ## 4. Add the environment variables
 
@@ -70,7 +70,31 @@ PRECEDENTS_ENABLED=false
   `PRECEDENTS_ENABLED`, and only when you decide to switch the pilot on there. The loader and
   owner URLs never leave your computer.
 
-## 5. Check the free-plan budget
+## 5. Run the precedents migrations
+
+From `backend/`, with `PRECEDENTS_ALEMBIC_DATABASE_URL` set in `backend/.env` (the config reads that
+file itself and uses no other database variable):
+
+```bash
+uv run alembic -c alembic_precedents.ini upgrade head
+uv run alembic -c alembic_precedents.ini current   # -> p0001_precedents_base (head)
+```
+
+- `alembic_precedents.ini` is a separate Alembic setup (`alembic_precedents/`, version table
+  `precedents_alembic_version`) with its own single head. Plain `uv run alembic ...` is still the
+  app database.
+- It refuses to run unless it connects as `prec_owner`, and refuses any database that holds the
+  app schema. It also stops with a clear message if the `vector` extension or one of the three
+  roles is missing.
+- To preview the SQL without connecting: `uv run alembic -c alembic_precedents.ini upgrade head --sql`.
+
+Tables (in `public`): `judgments`, `segments`, `statute_refs`, `chunks` (vector(384) + HNSW,
+`simple` tsvector + GIN), `review_batches`. Row level security is forced on all of them.
+`prec_reader` sees only approved judgments and cannot select `judgments.full_text`. `prec_loader`
+can insert and update but never delete, and `review_batches` is append-only. Approving a judgment
+requires a review batch.
+
+## 6. Check the free-plan budget
 
 The Neon free plan gives 1 GB per project (Neon docs, October 2026). The pilot is sized before
 loading (`app.precedents.sizing`) and loading stops if the projection passes 500 MB. To see the
