@@ -254,19 +254,22 @@ PRECEDENT_QUERY_CHARS = 1500
 
 async def _related_precedents(factory: async_sessionmaker[AsyncSession] | None, facts: list[FactInput],
                               embedder: QueryEmbedder,
-                              citations: list[tuple[str | None, str | None]]) -> tuple[list[dict], list[str]]:
+                              citations: list[tuple[str | None, str | None]],
+                              enabled_areas: set[str] | None = None) -> tuple[list[dict], list[str]]:
     """Up to 3 approved, re-verified judgments that share an Act + section (and pilot area) with this
     analysis's verified citations (lawyer-only; flag-gated). Optional: any failure leaves the analysis
     unchanged with a warning."""
     statutes = cited_statutes(citations)
-    if factory is None or not areas_of(statutes):
+    areas = areas_of(statutes) & enabled_areas if enabled_areas is not None else areas_of(statutes)
+    if factory is None or not areas:
         return [], []
     query = " ".join(f.statement for f in facts)[:PRECEDENT_QUERY_CHARS]
     try:
         vector = await asyncio.to_thread(embedder.embed_query, query)
         async with factory() as session:
             found, warnings = await search_precedents(session, query, vector, embedder.model_name,
-                                                      embedder.embedding_version, statutes)
+                                                      embedder.embedding_version, statutes,
+                                                      enabled_areas=enabled_areas)
             verified = await verify_precedents(session, found)
     except Exception:  # noqa: BLE001 - precedents are optional; never fail the analysis
         logger.warning("precedents.unavailable", extra={"event": "precedents.unavailable"})
@@ -387,7 +390,8 @@ async def run_analysis(
     verified_citations = [(f["section_citation"].get("act_title"), f["section_citation"].get("section"))
                           for f in findings if f["section_citation"].get("verified")]
     related_precedents, precedent_warnings = await _related_precedents(precedents_factory, facts, embedder,
-                                                                       verified_citations)
+                                                                       verified_citations,
+                                                                       set(settings.precedents_areas))
     warnings.extend(precedent_warnings)
     status = "insufficient_information" if abstain_reason else "succeeded"
     result = {

@@ -163,12 +163,15 @@ def fuse(dense: list[tuple[UUID, UUID, float]], sparse: list[tuple[UUID, UUID]])
 async def search_precedents(session: AsyncSession, query: str, vector: list[float], model: str, version: int,
                             statutes: list[tuple[str, str]], limit: int = MAX_PRECEDENTS,
                             score_cut: float = SCORE_CUT,
-                            min_mentions: int = MIN_MENTIONS) -> tuple[list[Precedent], list[str]]:
+                            min_mentions: int = MIN_MENTIONS,
+                            enabled_areas: set[str] | None = None) -> tuple[list[Precedent], list[str]]:
     """Judgments that (1) share an Act + section with the analysis's verified citations (structured
     statute_refs), (2) are in an area those citations belong to, ranked by (3) RRF of vector and
     'simple' full-text ranks, and (4) within `score_cut` of the best. No citations in a pilot
     area -> no precedents: zero cards are better than a weak one."""
     areas = areas_of(statutes)
+    if enabled_areas is not None:
+        areas &= enabled_areas  # PRECEDENTS_AREAS: a disabled area never shows a card
     if not areas:
         return [], []
     models = {(r[0], r[1]) for r in (await session.execute(_MODELS)).all()}

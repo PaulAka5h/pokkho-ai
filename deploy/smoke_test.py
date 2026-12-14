@@ -8,7 +8,11 @@ Checks, in order: /health, /health/ready, login as the demo lawyer, the syntheti
 case is listed, legal search returns approved statutes (EMBEDDING_PROVIDER), case
 analysis runs on one confirmed fact (Gemini or the mock fallback), and a scanned
 one-page PDF is uploaded (direct to B2 with intent/PUT/finalize when the backend has it, else
-multipart), then polled every 3 s until its background OCR (Tesseract ben+eng) is ready. Everything it writes is
+multipart), then polled every 3 s until its background OCR (Tesseract ben+eng) is ready.
+With --precedents (PRECEDENTS_ENABLED=true on the backend): the analysis must cite NI Act s.138
+(verified) and return >= 1 verified precedent card carrying the "not verified (may be overruled)"
+label; then, logged in as the demo client (DEMO_CLIENT_EMAIL / DEMO_CLIENT_PASSWORD), no /client
+GET route may contain precedent fields, case numbers or quotes. Everything it writes is
 labelled SAMPLE_DATA_NOT_REAL_LAW. The password is read from the environment and
 never printed. Exit code 0 only if every step passed.
 """
@@ -111,6 +115,67 @@ def ocr_check(client: httpx.Client, case: str, poll_timeout: float) -> bool:
                 + (f", detail: {doc.get('processing_error_detail')}" if doc.get("processing_error_detail") else ""))
 
 
+PRECEDENT_LABEL = "not verified (may be overruled)"
+PRECEDENT_KEYS = ("precedents", "status_note", "quote_kind", "judgment_id")
+
+
+def precedents_check(result: dict) -> tuple[bool, list[str]]:
+    """Analysis citing NI Act s.138 (verified) returns >= 1 verified card with the label. Returns (ok, needles)."""
+    cites_138 = any(f["section_citation"].get("verified") and "negotiable" in (f["section_citation"].get("act_title") or "").lower()
+                    and str(f["section_citation"].get("section") or "").startswith("138") for f in result.get("findings") or [])
+    cards = result.get("precedents") or []
+    good = [c for c in cards if c.get("verified") and PRECEDENT_LABEL in (c.get("status_note") or "")]
+    ok = step("analysis cites NI Act s.138 (verified)", cites_138,
+              f"{len(result.get('findings') or [])} finding(s)")
+    ok &= step("precedent cards", bool(good) and len(good) == len(cards) and len(cards) <= 3,
+               f"searched={result.get('precedents_searched')}, {len(cards)} card(s), {len(good)} verified+labelled"
+               + "".join(f"\n         - {c.get('case_number')} ({c.get('division')}, {c.get('judgment_date')})" for c in cards))
+    needles = [c["case_number"] for c in cards if c.get("case_number")] + [c["quote"][:60] for c in cards if c.get("quote")]
+    return ok, needles
+
+
+def client_leak_check(api: str, origin: str, timeout: float, needles: list[str]) -> bool:
+    """Every /client GET route (case ids filled in) must be free of precedent fields and text."""
+    import json
+    from pathlib import Path
+
+    email, password = os.environ.get("DEMO_CLIENT_EMAIL"), os.environ.get("DEMO_CLIENT_PASSWORD")
+    if not (email and password):
+        return step("client routes carry no precedents", False, "set DEMO_CLIENT_EMAIL and DEMO_CLIENT_PASSWORD")
+    spec = json.loads((Path(__file__).resolve().parents[1] / "frontend" / "openapi.json").read_text(encoding="utf-8"))
+    routes = [p for p, ops in spec["paths"].items() if p.startswith("/api/v1/client/") and "get" in ops]
+    client = httpx.Client(base_url=api, timeout=timeout, headers={"Origin": origin})
+    try:
+        r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+        if not step("login as demo client", r.status_code == 200, f"HTTP {r.status_code}"):
+            return False
+        cases = client.get("/api/v1/client/cases").json()
+        cases = cases.get("items", cases) if isinstance(cases, dict) else cases
+        case_ids = [c["id"] for c in cases if isinstance(c, dict) and "id" in c]
+        checked, leaks = 0, []
+        for route in routes:
+            params = route.count("{")
+            if params == 0:
+                urls = [route]
+            elif params == 1 and "{case_id}" in route:
+                urls = [route.replace("{case_id}", cid) for cid in case_ids]
+            else:
+                continue  # needs ids of documents/updates/lawyers: covered by the case routes that list them
+            for url in urls:
+                r = client.get(url)
+                if r.status_code != 200 or "json" not in r.headers.get("content-type", ""):
+                    continue
+                checked += 1
+                body = r.text
+                if any(f'"{key}"' in body for key in PRECEDENT_KEYS) or any(n and n in body for n in needles):
+                    leaks.append(url)
+        client.post("/api/v1/auth/logout")
+    finally:
+        client.close()
+    return step("client routes carry no precedents", checked > 0 and not leaks,
+                f"{checked} JSON response(s) over {len(case_ids)} case(s)" + (f", LEAK in {leaks}" if leaks else ""))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--api", required=True, help="Backend base URL, e.g. https://x.onrender.com")
@@ -118,6 +183,8 @@ def main() -> int:
     parser.add_argument("--email", default=os.getenv("DEMO_LAWYER_EMAIL", "demo.lawyer@example.com"))
     parser.add_argument("--skip-analysis", action="store_true")
     parser.add_argument("--skip-ocr", action="store_true")
+    parser.add_argument("--precedents", action="store_true",
+                        help="Backend runs with PRECEDENTS_ENABLED=true: check precedent cards and the /client routes")
     parser.add_argument("--timeout", type=float, default=180, help="Seconds per request (Render cold start)")
     parser.add_argument("--poll-timeout", type=float, default=180,
                         help="Seconds to wait for the uploaded document to finish processing (polled every 3 s)")
@@ -177,6 +244,10 @@ def main() -> int:
         # The cheque-dishonour fact is squarely in the knowledge base: abstaining here
         # would mean the similarity threshold does not fit the embedding model.
         ok &= step("case analysis", result.get("status") == "succeeded", detail)
+        if args.precedents:
+            cards_ok, needles = precedents_check(result)
+            ok &= cards_ok
+            ok &= client_leak_check(api, args.origin.rstrip("/"), args.timeout, needles)
 
     if not args.skip_ocr:
         ok &= ocr_check(client, case, args.poll_timeout)

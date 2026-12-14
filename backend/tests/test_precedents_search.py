@@ -209,3 +209,32 @@ def test_reader_search_returns_only_approved_live_quotes():
     assert [p.judgment_id for p in r["verified"]] == ids and all(p.verified for p in r["verified"])
     assert r["rejected"] == []
     assert r["mismatch"] == ([], [MODEL_MISMATCH_WARNING])
+
+
+def test_cheating_area_is_disabled_by_default():
+    from app.config import Settings
+
+    assert set(Settings.model_fields["precedents_areas"].default) == {"land", "crpc_bail_quashing", "ni_act_138", "family"}
+
+    class Broken:
+        def __call__(self):
+            raise AssertionError("a disabled area must not even search")
+
+    facts = [FactInput(uuid.uuid4(), "SAMPLE_DATA_NOT_REAL_LAW fact", "event", "lawyer_entered", "confirmed")]
+    enabled = {"land", "crpc_bail_quashing", "ni_act_138", "family"}
+    cheating = [("Penal Code, 1860", "420")]
+    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), cheating, enabled)) == ([], [])
+
+
+@needs_db
+def test_disabled_area_never_returns_cards():
+    async def run():
+        engine = create_precedents_engine(READER.replace("postgresql://", "postgresql+asyncpg://"))
+        try:
+            async with async_sessionmaker(engine)() as session:
+                return await search_precedents(session, "x", _axis(0), MODEL, VERSION, [("Negotiable Instruments Act", "138")],
+                                               enabled_areas={"land"})
+        finally:
+            await engine.dispose()
+
+    assert asyncio.run(run()) == ([], [])
