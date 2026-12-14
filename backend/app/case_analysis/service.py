@@ -52,6 +52,7 @@ from app.case_analysis.provenance import (
 from app.case_analysis.schemas import AnalysisDraft
 from app.database import user_transaction
 from app.facts import repository as facts_repo
+from app.precedents.search import UNAVAILABLE_WARNING, search_precedents, verify_precedents
 from app.rag.search.providers import QueryEmbedder, Reranker
 from app.rag.search.query_rewrite import QueryRewriter, get_query_rewriter, resolve_rewrites
 from app.rag.search.retrieval import KEYWORD_ONLY_WARNING, hybrid_search, rewritten_search
@@ -246,6 +247,28 @@ async def _generate_delta(ctx: AIContext, llm, facts, provisions, previous, prec
     return generated, findings, summary, generated.value.missing_information
 
 
+PRECEDENT_QUERY_CHARS = 1500
+
+
+async def _related_precedents(factory: async_sessionmaker[AsyncSession] | None, facts: list[FactInput],
+                              embedder: QueryEmbedder, thresholds: "Thresholds") -> tuple[list[dict], list[str]]:
+    """Up to 3 approved, re-verified judgments related to the confirmed facts (lawyer-only; flag-gated).
+    Optional: any failure leaves the analysis unchanged with a warning."""
+    if factory is None:
+        return [], []
+    query = " ".join(f.statement for f in facts)[:PRECEDENT_QUERY_CHARS]
+    try:
+        vector = await asyncio.to_thread(embedder.embed_query, query)
+        async with factory() as session:
+            found, warnings = await search_precedents(session, query, vector, embedder.model_name,
+                                                      embedder.embedding_version, thresholds.min_similarity)
+            verified = await verify_precedents(session, found)
+    except Exception:  # noqa: BLE001 - precedents are optional; never fail the analysis
+        logger.warning("precedents.unavailable", extra={"event": "precedents.unavailable"})
+        return [], [UNAVAILABLE_WARNING]
+    return [p.to_dict() for p in verified], warnings
+
+
 async def run_analysis(
     session_factory: async_sessionmaker[AsyncSession],
     *,
@@ -262,6 +285,7 @@ async def run_analysis(
     rewriter: QueryRewriter | None = None,
     selection: FactSelection | None = None,
     settings=None,
+    precedents_factory: async_sessionmaker[AsyncSession] | None = None,
 ) -> AnalysisRun:
     settings = settings or Settings()
     async with user_transaction(session_factory, user_id) as session:
@@ -324,6 +348,8 @@ async def run_analysis(
         return AnalysisRun(previous["id"], unchanged=True, mode="unchanged")
 
     warnings = list(retrieval_warnings)
+    related_precedents, precedent_warnings = await _related_precedents(precedents_factory, facts, embedder, thresholds)
+    warnings.extend(precedent_warnings)
     abstain_reason = None
     findings: list[dict] = []
     missing: list[str] = []
@@ -361,6 +387,7 @@ async def run_analysis(
         "abstain_reason": abstain_reason, "precedent_note": "" if precedents else NO_PRECEDENT_NOTE,
         "verification_summary": summary, "warnings": sorted(set(warnings)), "mode": mode,
         "queries": sum(len(fact_queries(f)) for f in facts), "threshold": threshold,
+        "precedents": related_precedents,
     }
     async with user_transaction(session_factory, user_id) as session:
         run_id = await session.scalar(text(
@@ -431,7 +458,8 @@ def to_out(row: dict, provenance: dict | None = None) -> dict:
            "findings": result["findings"], "missing_information": result["missing_information"],
            "retrieved_sources": result["retrieved_sources"], "abstain_reason": result["abstain_reason"],
            "precedent_note": result["precedent_note"], "verification_summary": result["verification_summary"],
-           "warnings": result["warnings"], "mode": result.get("mode", "full")}
+           "warnings": result["warnings"], "mode": result.get("mode", "full"),
+           "precedents": result.get("precedents", [])}
     return {**out, "provenance": provenance} if provenance is not None else out
 
 

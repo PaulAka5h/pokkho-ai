@@ -930,6 +930,17 @@ permission is confirmed. Source research: `DOCS/precedents_source_research.md`.
     (`PRECEDENTS_TEST_LOADER_URL` / `PRECEDENTS_TEST_READER_URL`) and is skipped otherwise. It
     passed locally, along with the guards (wrong role, app database) and a downgrade and upgrade
     round trip.
-- **Not done yet:** the loader into the precedents DB, retrieval, verifier, UI, approval,
-  eval, the LLM segmenting fallback, and family-case redaction on real data (no family judgment in
-  the first 50). Neon setup: `deploy/neon_precedents_setup.md`.
+- **2026-12-15 progress:**
+  - Loader (pending only), refresh (update in place, supersede, never delete), withdraw via a review batch.
+  - Structuring fixes: land rule, dates, sentence splitter, section refs, full-sentence held quotes, Act
+    citations without "section". Migrations p0002–p0004.
+  - Embeddings: e5-small ONNX, model and version stored per chunk.
+  - Crawl night 1: 267 PDFs in total.
+  - Approval: 3 by hand (spot-check), the rest by automated checks (reviewer "automated checks, approved by project
+    owner (not lawyer-reviewed)"); failures stay pending with `auto:` reasons in review_flags.
+  - Step 6 (DOCS/precedents_step6_plan.md), built and tested locally: `PRECEDENTS_ENABLED` (default false) plus
+    `PRECEDENTS_DATABASE_URL` (prec_reader only). Up to 3 verified held quotes are attached to the lawyer analysis as
+    `precedents`, with "Date not stated in judgment" for undated judgments and the "not verified (may be overruled)"
+    label. Never in findings, the client summary or /client.
+- **Not done yet:** Render settings, the LLM reasoning over precedents, the eval (20 fact patterns), wider High Court
+  family coverage, and lawyer review of the automatically approved judgments.

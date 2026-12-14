@@ -1718,6 +1718,76 @@
        }
       }
      },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "properties": {
+          "type": {
+           "type": "string",
+           "title": "Type",
+           "default": "about:blank"
+          },
+          "title": {
+           "type": "string",
+           "title": "Title"
+          },
+          "status": {
+           "type": "integer",
+           "title": "Status"
+          },
+          "detail": {
+           "type": "string",
+           "title": "Detail"
+          },
+          "instance": {
+           "type": "string",
+           "title": "Instance"
+          },
+          "request_id": {
+           "type": "string",
+           "title": "Request Id"
+          },
+          "code": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Code"
+          },
+          "params": {
+           "anyOf": [
+            {
+             "additionalProperties": {
+              "type": "string"
+             },
+             "type": "object"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Params"
+          }
+         },
+         "type": "object",
+         "required": [
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "request_id"
+         ],
+         "title": "Problem"
+        }
+       }
+      }
+     },
      "503": {
       "description": "Service Unavailable",
       "content": {
@@ -46073,6 +46143,14 @@
       "type": "array",
       "title": "Warnings"
      },
+     "precedents": {
+      "items": {
+       "$ref": "#/components/schemas/PrecedentOut"
+      },
+      "type": "array",
+      "title": "Precedents",
+      "description": "Related approved judgments (PRECEDENTS_ENABLED only). Retrieved, not AI conclusions; status not verified."
+     },
      "provenance": {
       "$ref": "#/components/schemas/Provenance"
      },
@@ -54125,6 +54203,119 @@
      "photo_id"
     ],
     "title": "PhotoResponse"
+   },
+   "PrecedentOut": {
+    "properties": {
+     "judgment_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Judgment Id"
+     },
+     "case_number": {
+      "type": "string",
+      "title": "Case Number"
+     },
+     "division": {
+      "type": "string",
+      "enum": [
+       "AD",
+       "HCD"
+      ],
+      "title": "Division",
+      "description": "AD = Appellate Division, HCD = High Court Division"
+     },
+     "judgment_date": {
+      "type": "string",
+      "title": "Judgment Date",
+      "description": "ISO date, or 'Date not stated in judgment' (never guessed)"
+     },
+     "bench": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Bench"
+     },
+     "parties": {
+      "type": "string",
+      "title": "Parties",
+      "description": "As published; family-case parties shown as initials"
+     },
+     "areas": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Areas"
+     },
+     "segment_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Segment Id"
+     },
+     "quote_kind": {
+      "type": "string",
+      "enum": [
+       "held",
+       "ratio"
+      ],
+      "title": "Quote Kind"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote",
+      "description": "Short held/ratio quote, verbatim from the judgment (redacted where required)"
+     },
+     "source_url": {
+      "type": "string",
+      "title": "Source Url",
+      "description": "The Supreme Court's PDF of the judgment"
+     },
+     "status_note": {
+      "type": "string",
+      "title": "Status Note",
+      "description": "Always shown: precedent status is not verified (may be overruled)"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "similarity": {
+      "type": "number",
+      "title": "Similarity"
+     },
+     "verified": {
+      "type": "boolean",
+      "title": "Verified",
+      "description": "Quote re-checked against the approved precedents DB at analysis time"
+     },
+     "statement_type": {
+      "type": "string",
+      "const": "retrieved_source",
+      "title": "Statement Type",
+      "default": "retrieved_source"
+     }
+    },
+    "type": "object",
+    "required": [
+     "judgment_id",
+     "case_number",
+     "division",
+     "judgment_date",
+     "bench",
+     "parties",
+     "areas",
+     "segment_id",
+     "quote_kind",
+     "quote",
+     "source_url",
+     "status_note",
+     "score",
+     "similarity",
+     "verified"
+    ],
+    "title": "PrecedentOut",
+    "description": "A related Supreme Court judgment (precedents pilot; lawyer only, never the client dashboard)."
    },
    "PriorityDashboard": {
     "properties": {

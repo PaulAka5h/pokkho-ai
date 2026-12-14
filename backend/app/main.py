@@ -73,6 +73,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.session_factory = None
+        from app.precedents.db import precedents_factory
+
+        precedents_engine, app.state.precedents_session_factory = precedents_factory(app_settings)
         app.state.job_wakeup = asyncio.Event()  # bound to this event loop
         if app_settings.app_env == "production" and not app_settings.mfa_encryption_key:
             raise RuntimeError("MFA_ENCRYPTION_KEY is required in production")
@@ -101,6 +104,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     await stop_worker(worker)
             finally:
                 await engine.dispose()
+                if precedents_engine is not None:
+                    await precedents_engine.dispose()
         else:
             yield
 

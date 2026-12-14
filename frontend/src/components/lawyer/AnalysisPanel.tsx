@@ -1,4 +1,5 @@
 import { AnalysisRunControls, type SourceOption } from "@/components/lawyer/AnalysisRunControls";
+import { PrecedentList } from "@/components/lawyer/PrecedentList";
 import { ProvenanceBlock } from "@/components/lawyer/ProvenanceBlock";
 import { VersionComparison } from "@/components/lawyer/VersionComparison";
 import { VersionHistory } from "@/components/lawyer/VersionHistory";
@@ -188,6 +189,7 @@ export function AnalysisPanel({
               ))}
             </ul>
             <TextList title={copy.missingInfo} items={analysis.missingInformation} />
+            <PrecedentList precedents={analysis.precedents} language={language} />
             <p className="mt-2 text-[9px] text-[color:var(--color-muted)]">{analysis.precedentNote}</p>
           </>
         ) : (

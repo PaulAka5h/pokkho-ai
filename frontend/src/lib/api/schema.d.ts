@@ -2395,6 +2395,11 @@ export interface components {
             };
             /** Warnings */
             warnings: string[];
+            /**
+             * Precedents
+             * @description Related approved judgments (PRECEDENTS_ENABLED only). Retrieved, not AI conclusions; status not verified.
+             */
+            precedents?: components["schemas"]["PrecedentOut"][];
             provenance: components["schemas"]["Provenance"];
             /**
              * Review Status
@@ -5209,6 +5214,79 @@ export interface components {
              */
             photo_id: string | null;
         };
+        /**
+         * PrecedentOut
+         * @description A related Supreme Court judgment (precedents pilot; lawyer only, never the client dashboard).
+         */
+        PrecedentOut: {
+            /**
+             * Judgment Id
+             * Format: uuid
+             */
+            judgment_id: string;
+            /** Case Number */
+            case_number: string;
+            /**
+             * Division
+             * @description AD = Appellate Division, HCD = High Court Division
+             * @enum {string}
+             */
+            division: "AD" | "HCD";
+            /**
+             * Judgment Date
+             * @description ISO date, or 'Date not stated in judgment' (never guessed)
+             */
+            judgment_date: string;
+            /** Bench */
+            bench: string[];
+            /**
+             * Parties
+             * @description As published; family-case parties shown as initials
+             */
+            parties: string;
+            /** Areas */
+            areas: string[];
+            /**
+             * Segment Id
+             * Format: uuid
+             */
+            segment_id: string;
+            /**
+             * Quote Kind
+             * @enum {string}
+             */
+            quote_kind: "held" | "ratio";
+            /**
+             * Quote
+             * @description Short held/ratio quote, verbatim from the judgment (redacted where required)
+             */
+            quote: string;
+            /**
+             * Source Url
+             * @description The Supreme Court's PDF of the judgment
+             */
+            source_url: string;
+            /**
+             * Status Note
+             * @description Always shown: precedent status is not verified (may be overruled)
+             */
+            status_note: string;
+            /** Score */
+            score: number;
+            /** Similarity */
+            similarity: number;
+            /**
+             * Verified
+             * @description Quote re-checked against the approved precedents DB at analysis time
+             */
+            verified: boolean;
+            /**
+             * Statement Type
+             * @default retrieved_source
+             * @constant
+             */
+            statement_type: "retrieved_source";
+        };
         /** PriorityDashboard */
         PriorityDashboard: {
             /**
@@ -7520,6 +7598,37 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Request Id */
+                        request_id: string;
+                        /** Code */
+                        code?: string | null;
+                        /** Params */
+                        params?: {
+                            [key: string]: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
