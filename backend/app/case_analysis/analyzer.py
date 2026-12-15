@@ -16,7 +16,7 @@ from app.rag.text import nfc
 
 # v4: facts as compact JSON, provisions de-duplicated (bn/en) and trimmed to a token budget;
 # v3: short missing_information; v2: numbered [S#] sentences, quote refs
-PROMPT_VERSION = "case-analysis-v4"
+PROMPT_VERSION = "case-analysis-v5"  # v5: empty answers are no longer cached or reused
 MAX_PROVISIONS = 8
 MAX_FACT_CHARS = 400  # a long lawyer-entered order is cut for the prompt; the stored fact is unchanged
 INPUT_TOKEN_BUDGET = 6000  # facts + provisions (estimated tokens, app.ai.usage.estimate_tokens)

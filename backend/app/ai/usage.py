@@ -31,7 +31,7 @@ MAX_OUTPUT_TOKENS: dict[str, int] = {
     "fact_extraction": 8192,
     "query_rewrite": 300,
     "query_rewrite_batch": 3000,
-    "case_analysis": 4000,
+    "case_analysis": 8000,  # headroom for a reasoning model (gpt-oss) whose reasoning counts in max_tokens
     "analysis_delta": 1500,
     "strategy": 6000,
     "client_summary_bn": 1400,

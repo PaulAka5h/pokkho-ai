@@ -11,6 +11,7 @@ organization (row level security), insert-only, and holds validated model output
 import hashlib
 import logging
 from dataclasses import dataclass
+from collections.abc import Callable
 from typing import Any, TypeVar
 from uuid import UUID
 
@@ -94,8 +95,12 @@ async def structured_call(
     prompt_version: str,
     cache_input: Any = None,
     budget_seconds: float = DEFAULT_CALL_BUDGET_SECONDS,
+    accept: Callable[[T], bool] | None = None,
 ) -> Generated[T]:
-    """Budget, cache, providers, usage. `cache_input=None` disables the cache for this call."""
+    """Budget, cache, providers, usage. `cache_input=None` disables the cache for this call.
+
+    `accept` (see generate_structured) rejects an implausible answer at one provider so the next is tried;
+    an answer nobody confirmed is returned but never cached."""
     scope = UsageScope(feature, ctx.organization_id, ctx.case_id, ctx.user_id)
     key = cache_key(feature, prompt_version, llm, cache_input, ctx.case_id) if cache_input is not None else None
     async with user_transaction(ctx.session_factory, ctx.user_id) as session:
@@ -115,12 +120,12 @@ async def structured_call(
     try:
         with usage_scope(scope):
             generated = await generate_structured(with_output_cap(llm, feature), model_cls, system, user,
-                                                  budget_seconds=budget_seconds)
+                                                  budget_seconds=budget_seconds, accept=accept)
     finally:
         records = list(scope.records)
         async with user_transaction(ctx.session_factory, ctx.user_id) as session:
             await flush(session, scope)
-    if key:
+    if key and generated.accepted:
         ok = [r for r in records if r.status == "ok"]
         tokens = (sum(r.input_tokens for r in records), sum(r.output_tokens for r in ok))
         async with user_transaction(ctx.session_factory, ctx.user_id) as session:
