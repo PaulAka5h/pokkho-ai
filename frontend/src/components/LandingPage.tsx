@@ -7,8 +7,8 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { dictionaries, type Language } from "@/lib/i18n";
 
 const VIDEO_IDS = {
-  lawyer: "ZSwhzG5cvic",
-  client: "ZSwhzG5cvic",
+  lawyer: "mdiDyze0adE",
+  client: "FBgva4eJWE4",
 } as const;
 export function LandingPage({ language }: { language: Language }) {
   const [audience, setAudience] = useState<"lawyer" | "client">("lawyer");
