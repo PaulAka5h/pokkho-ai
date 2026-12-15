@@ -72,10 +72,10 @@ def test_precedents_never_fail_an_analysis():
 
     facts = [FactInput(uuid.uuid4(), "SAMPLE_DATA_NOT_REAL_LAW fact", "event", "lawyer_entered", "confirmed")]
     cited = [("The Negotiable Instruments Act, 1881", "138")]
-    assert asyncio.run(service._related_precedents(None, facts, _Embedder(), cited)) == ([], [])
-    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), cited)) == ([], [UNAVAILABLE_WARNING])
+    assert asyncio.run(service._related_precedents(None, facts, _Embedder(), cited)) == ([], [], False)
+    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), cited)) == ([], [UNAVAILABLE_WARNING], False)
     # No verified citation in a pilot area: no search at all, zero cards.
-    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), [("Labour Act, 2006", "26")])) == ([], [])
+    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), [("Labour Act, 2006", "26")])) == ([], [], False)
 
 
 def test_cited_statutes_map_titles_sections_and_areas():
@@ -223,7 +223,7 @@ def test_cheating_area_is_disabled_by_default():
     facts = [FactInput(uuid.uuid4(), "SAMPLE_DATA_NOT_REAL_LAW fact", "event", "lawyer_entered", "confirmed")]
     enabled = {"land", "crpc_bail_quashing", "ni_act_138", "family"}
     cheating = [("Penal Code, 1860", "420")]
-    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), cheating, enabled)) == ([], [])
+    assert asyncio.run(service._related_precedents(Broken(), facts, _Embedder(), cheating, enabled)) == ([], [], False)
 
 
 @needs_db

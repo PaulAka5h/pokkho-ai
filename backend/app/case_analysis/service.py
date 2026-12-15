@@ -62,6 +62,7 @@ from app.rag.quote_locator import segment_hint
 from app.rag.text import BANGLA_STOPWORDS, normalize_for_match
 from app.rag.verifier import (
     NO_PRECEDENT_NOTE,
+    diagnose_quote,
     judgments_available,
     load_chunks,
     locate_in_chunk,
@@ -164,9 +165,12 @@ def _verify(draft: AnalysisDraft, chunks: dict, fact_ids: set[UUID], incident_da
                              "citations_verified": 0, "citations_failed": 0, "elements_unverified": 0,
                              "fact_links_removed": 0, "quotes_repaired": 0, "quotes_dropped": 0,
                              "scrub_flags": []}
+    rejections = summary["rejections"] = []  # content-free: ids, codes and lengths, never quote text
     for finding in draft.findings:
         if finding.chunk_id not in retrieved_ids:
             summary["stripped_not_retrieved"] += 1  # only retrieved text may be cited
+            rejections.append({"chunk_id": str(finding.chunk_id), "reason": "chunk_not_retrieved",
+                               "quote_chars": len(finding.quote)})
             continue
         chunk_text = chunks.get(finding.chunk_id, {}).get("text", "")
         ref = finding.quote_ref if finding.quote_ref.chunk_id == finding.chunk_id else None
@@ -175,6 +179,12 @@ def _verify(draft: AnalysisDraft, chunks: dict, fact_ids: set[UUID], incident_da
         summary["citations_verified" if citation.verified else "citations_failed"] += 1
         summary["quotes_repaired"] += any(w.startswith("quote_repaired") for w in citation.warnings)
         summary["quotes_dropped"] += citation.quote is None
+        if not citation.verified:
+            codes = list(citation.failures)
+            if "quote_not_in_source" in codes:
+                codes += diagnose_quote(finding.quote, finding.chunk_id, chunks)
+            rejections.append({"chunk_id": str(finding.chunk_id), "reason": ",".join(codes),
+                               "quote_chars": len(finding.quote), "quote_ref": finding.quote_ref.chunk_id == finding.chunk_id})
         dropped_elements = 0
         elements = []
         for element in finding.elements:
@@ -255,14 +265,14 @@ PRECEDENT_QUERY_CHARS = 1500
 async def _related_precedents(factory: async_sessionmaker[AsyncSession] | None, facts: list[FactInput],
                               embedder: QueryEmbedder,
                               citations: list[tuple[str | None, str | None]],
-                              enabled_areas: set[str] | None = None) -> tuple[list[dict], list[str]]:
+                              enabled_areas: set[str] | None = None) -> tuple[list[dict], list[str], bool]:
     """Up to 3 approved, re-verified judgments that share an Act + section (and pilot area) with this
     analysis's verified citations (lawyer-only; flag-gated). Optional: any failure leaves the analysis
-    unchanged with a warning."""
+    unchanged with a warning. The last value is True only when a search actually ran."""
     statutes = cited_statutes(citations)
     areas = areas_of(statutes) & enabled_areas if enabled_areas is not None else areas_of(statutes)
     if factory is None or not areas:
-        return [], []
+        return [], [], False
     query = " ".join(f.statement for f in facts)[:PRECEDENT_QUERY_CHARS]
     try:
         vector = await asyncio.to_thread(embedder.embed_query, query)
@@ -273,8 +283,8 @@ async def _related_precedents(factory: async_sessionmaker[AsyncSession] | None, 
             verified = await verify_precedents(session, found)
     except Exception:  # noqa: BLE001 - precedents are optional; never fail the analysis
         logger.warning("precedents.unavailable", extra={"event": "precedents.unavailable"})
-        return [], [UNAVAILABLE_WARNING]
-    return [p.to_dict() for p in verified], warnings
+        return [], [UNAVAILABLE_WARNING], False
+    return [p.to_dict() for p in verified], warnings, True
 
 
 async def run_analysis(
@@ -385,21 +395,32 @@ async def run_analysis(
         # Abstain only when no finding has a verified citation. Findings whose element
         # quotes failed are kept, labelled unverified and capped at insufficient.
         if not any(f["section_citation"]["verified"] for f in findings):
-            abstain_reason = "insufficient_information: no finding has a verified citation."
+            abstain_reason = ("insufficient_information: the model returned no findings." if not findings
+                              else "insufficient_information: no finding has a verified citation.")
+        logger.info("analysis.verification", extra={
+            "event": "analysis.verification", "provider": provider, "model": model, "attempts": attempts,
+            "provisions": len(provisions), "findings": len(findings),
+            "verified": summary.get("citations_verified"), "failed": summary.get("citations_failed"),
+            "stripped": summary.get("stripped_not_retrieved"),
+            "reasons": ";".join(r["reason"] for r in summary.get("rejections", []))})
 
     verified_citations = [(f["section_citation"].get("act_title"), f["section_citation"].get("section"))
                           for f in findings if f["section_citation"].get("verified")]
-    related_precedents, precedent_warnings = await _related_precedents(precedents_factory, facts, embedder,
+    related_precedents, precedent_warnings, precedents_searched = await _related_precedents(
+        precedents_factory, facts, embedder,
                                                                        verified_citations,
                                                                        set(settings.precedents_areas))
     warnings.extend(precedent_warnings)
     status = "insufficient_information" if abstain_reason else "succeeded"
     result = {
         "findings": findings, "missing_information": missing, "retrieved_sources": retrieved_sources,
-        "abstain_reason": abstain_reason, "precedent_note": "" if precedents else NO_PRECEDENT_NOTE,
+        "abstain_reason": abstain_reason,
+        # With the precedent search on, judgments live in their own database: the UI says "No precedent in
+        # knowledge base" only when that search ran and found nothing, so no "none ingested" note here.
+        "precedent_note": "" if precedents or precedents_factory is not None else NO_PRECEDENT_NOTE,
         "verification_summary": summary, "warnings": sorted(set(warnings)), "mode": mode,
         "queries": sum(len(fact_queries(f)) for f in facts), "threshold": threshold,
-        "precedents": related_precedents, "precedents_searched": precedents_factory is not None,
+        "precedents": related_precedents, "precedents_searched": precedents_searched,
     }
     async with user_transaction(session_factory, user_id) as session:
         run_id = await session.scalar(text(

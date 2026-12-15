@@ -384,6 +384,8 @@ const en = {
         noFactsInDocument: "No facts for this document yet.",
         extractedSummary: "{created} facts added, {skipped} duplicates skipped.",
         confirmedSummary: "{count} verified facts confirmed.",
+        confirmedNone:
+          "No facts were left to confirm in bulk for this document: the rest are already confirmed, or need individual review.",
         sourceLine: "{document} · Page {page}",
         extractAllRemaining: "Extract facts from documents not yet extracted",
       },
@@ -1688,6 +1690,8 @@ const bn: Dictionary = {
         noFactsInDocument: "এই নথির জন্য এখনো কোনো তথ্য নেই।",
         extractedSummary: "{created}টি তথ্য যুক্ত হয়েছে, {skipped}টি পুনরাবৃত্তি বাদ গেছে।",
         confirmedSummary: "যাচাই হওয়া {count}টি তথ্য নিশ্চিত করা হয়েছে।",
+        confirmedNone:
+          "এই নথির কোনো তথ্য আর একসাথে নিশ্চিত করার বাকি নেই: বাকিগুলো আগেই নিশ্চিত, অথবা আলাদাভাবে পর্যালোচনা দরকার।",
         sourceLine: "{document} · পৃষ্ঠা {page}",
         extractAllRemaining: "যে নথি থেকে এখনো তথ্য বের করা হয়নি সেগুলো থেকে বের করুন",
       },

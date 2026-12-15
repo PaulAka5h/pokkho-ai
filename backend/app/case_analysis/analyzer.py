@@ -129,21 +129,28 @@ def _trim(sentences: list[tuple[int, str]], fact_words: set[str], budget: int) -
 
 def select_provisions(entries: list[dict], facts: list[FactInput],
                       budget: int = INPUT_TOKEN_BUDGET) -> list[ProvisionInput]:
-    """Top reranked hits, one per section (bn/en versions share canonical_section_id), within the budget.
+    """Top reranked hits within the budget: one language per section (bn/en versions share
+    canonical_section_id), but every relevant chunk of a section that spans several chunks (s.138's rule
+    and provisos are in one chunk, its sub-sections in the next; both are sent, not just the top one).
 
     Whole provisions are sent while they fit; a provision that does not fit is cut to its most relevant
     sentences (numbers kept, so quotes still map to the stored text). Facts are counted first.
     """
     remaining = budget - estimate_tokens(compact_facts(facts))
     fact_words = {w.lower() for f in facts for w in re.findall(r"[\wঀ-৿]{4,}", nfc(f.statement))}
-    seen: set = set()
+    section_language: dict = {}  # the language of a section's best-ranked chunk
+    seen_chunks: set = set()
     chosen: list[ProvisionInput] = []
     for entry in entries:
         hit = entry["hit"]
         section = getattr(hit, "canonical_section_id", None) or hit.chunk_id
-        if section in seen:
-            continue
-        seen.add(section)
+        language = getattr(hit, "language", None)
+        if section in section_language:  # more chunks of a section already sent: same language only
+            if language is None or language != section_language[section] or hit.chunk_id in seen_chunks:
+                continue
+        else:
+            section_language[section] = language
+        seen_chunks.add(hit.chunk_id)
         sentences = all_sentences(hit.text)
         if not sentences:
             continue
