@@ -25,6 +25,9 @@ AREAS: dict[str, re.Pattern[str]] = {
         r"muslim\s+family\s+laws|restitution\s+of\s+conjugal",
         re.I,
     ),
+    "narcotics_2018": re.compile(
+        r"narcotics?\s+control|madak|\bnarcotics\b|\bheroin\b|\bphensedyl\b|\byaba\b|\bganja\b|"
+        r"\bcannabis\b|মাদক", re.I),
     "land": re.compile(
         r"specific\s+relief|state\s+acquisition|\bS\.?\s?A\.?\s?T\.?\s+Act|title\s+suit|\bpartition\b|"
         r"pre-?emption|\bkhas\b|record\s+of\s+rights|\bkhatian\b|transfer\s+of\s+property|"

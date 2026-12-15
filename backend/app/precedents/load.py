@@ -20,6 +20,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import sys
 from collections import Counter
 from datetime import date
@@ -45,16 +46,36 @@ def _dsn() -> str:
     return parsed.set(drivername="postgresql").render_as_string(hide_password=False)
 
 
-async def load(processed: Path) -> dict:
+MAX_DB_BYTES = 300 * 1024 * 1024  # the owner's stop line for the precedents database
+
+
+async def allowed_areas(conn: asyncpg.Connection) -> set[str]:
+    """The areas the judgments.areas CHECK allows (a new area needs its migration first)."""
+    definition = await conn.fetchval(
+        "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = 'public.judgments'::regclass "
+        "AND contype = 'c' AND pg_get_constraintdef(oid) LIKE '%cardinality(areas)%'")
+    return set(re.findall(r"'([a-z_0-9]+)'::text", definition or ""))
+
+
+async def load(processed: Path, max_db_bytes: int = MAX_DB_BYTES) -> dict:
     counter = load_counter()
     conn = await asyncpg.connect(_dsn())
     stats: Counter[str] = Counter()
     try:
-        for path in sorted(processed.glob("*.json")):
+        allowed = await allowed_areas(conn)
+        for index, path in enumerate(sorted(processed.glob("*.json"))):
             doc = json.loads(path.read_text(encoding="utf-8"))
             if doc.get("status") != "structured":
                 stats[f"skipped_{doc.get('status')}"] += 1
                 continue
+            doc["areas"] = [a for a in doc["areas"] if a in allowed]
+            if not doc["areas"]:  # e.g. narcotics_2018 only, before migration p0005 is applied
+                stats["held_area_not_allowed_in_db"] += 1
+                continue
+            if index % 50 == 0 and await conn.fetchval(
+                    "SELECT pg_database_size(current_database())") >= max_db_bytes:
+                stats["stopped_db_size_limit"] = 1
+                break
             async with conn.transaction():
                 judgment_id = await conn.fetchval(
                     """

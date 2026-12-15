@@ -25,6 +25,9 @@ ACTS: list[tuple[str, int | None, re.Pattern[str]]] = [
     ("Code of Civil Procedure", 1908, re.compile(r"code\s+of\s+civil\s+procedure|\bC\.?\s?P\.?\s?C\b|দেওয়ানী\s+কার্যবিধি", re.I)),
     ("Specific Relief Act", 1877, re.compile(r"specific\s+relief\s+act|\bS\.?\s?R\.?\s+Act\b", re.I)),
     ("State Acquisition and Tenancy Act", 1950, re.compile(r"state\s+acquisition\s+and\s+tenancy\s+act|\bS\.?\s?A\.?\s?(?:&|and)?\s?T\.?\s+Act\b", re.I)),
+    ("Narcotics Control Act", 2018, re.compile(
+        r"narcotics?\s+control\s+act,?\s*2018|madak\s*dro?bb?y?a?\s+niyontron?\s+ain,?\s*2018|"
+        r"মাদকদ্রব্য\s+নিয়ন্ত্রণ\s+আইন,?\s*২০১৮", re.I)),
     ("Family Courts Ordinance", 1985, re.compile(r"family\s+courts?\s+(?:ordinance|act)", re.I)),
     ("Muslim Family Laws Ordinance", 1961, re.compile(r"muslim\s+family\s+laws?\s+ordinance|\bM\.?\s?F\.?\s?L\.?\s?O\b", re.I)),
     ("Evidence Act", 1872, re.compile(r"evidence\s+act", re.I)),

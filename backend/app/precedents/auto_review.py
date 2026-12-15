@@ -23,7 +23,7 @@ from app.precedents.segments import garbled
 from app.precedents.sentences import _is_abbreviation
 from app.precedents.structure import EXCLUDE
 
-AREAS = {"ni_act_138", "cheating_breach_of_trust", "crpc_bail_quashing", "family", "land"}
+AREAS = {"ni_act_138", "cheating_breach_of_trust", "crpc_bail_quashing", "family", "land", "narcotics_2018"}
 _STARTS = re.compile(r"^[\"“‘'(]?[A-Z0-9ঀ-৿]")
 _ENDS = re.compile(r"[.?!।][\"”’')]?$")
 NOTE = "Automated quality checks passed (area, exclusion, case no., bench, result, date, Act reference, complete held sentence, no broken Bangla). Not lawyer-reviewed."

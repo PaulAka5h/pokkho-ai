@@ -51,6 +51,8 @@ _AREA_RULES = {
     "family": lambda refs, t: any(r["act"] in {"Family Courts Ordinance", "Muslim Family Laws Ordinance"} for r in refs)
     or bool(re.search(r"\bdower\b|den\s*mohr|\bkhula\b|\btalaq\b", t, re.I)),
     "land": lambda refs, t: _is_land(refs, t),
+    # Narcotics Control Act 2018 bail/trial (crawled, not enabled in the app: PRECEDENTS_AREAS).
+    "narcotics_2018": lambda refs, t: any(r["act"] == "Narcotics Control Act" for r in refs),
 }
 
 
@@ -141,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--raw", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--skip-existing", action="store_true", help="leave judgments that already have an output file")
     args = parser.parse_args(argv)
     # Listing rows: the full manifest, overridden by candidates (which carry the listing areas/tier).
     rows = {r["pdf_url"]: r for r in _read_jsonl(args.raw / "manifest.jsonl")}
@@ -150,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     statuses: Counter[str] = Counter()
     for download in downloads:
         row = rows.get(download["pdf_url"])
-        if row is None:
+        if row is None or (args.skip_existing and (args.out / f"{download['sha256']}.json").exists()):
             continue
         result = structure_one((args.raw / "pdf" / download["file"]).read_bytes(), row, download)
         (args.out / f"{download['sha256']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")

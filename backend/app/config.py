@@ -63,7 +63,8 @@ class Settings(BaseSettings):
     precedents_database_url: str | None = Field(default=None, min_length=1)
     # Areas whose precedents may be shown (JSON list in the env). cheating_breach_of_trust is off: the eval
     # found no on-point cards there (DOCS/precedents_eval.md). crpc_bail_quashing = bail and s.561A.
-    precedents_areas: list[Literal["ni_act_138", "cheating_breach_of_trust", "crpc_bail_quashing", "family", "land"]] = [
+    precedents_areas: list[Literal["ni_act_138", "cheating_breach_of_trust", "crpc_bail_quashing", "family", "land",
+                                  "narcotics_2018"]] = [
         "land", "crpc_bail_quashing", "ni_act_138", "family"]
     app_origin: AnyHttpUrl = "http://localhost:3000"
     resend_api_key: SecretStr | None = None
