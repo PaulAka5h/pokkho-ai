@@ -68,6 +68,7 @@ async def create_analysis(
             language=payload.language, embedder=embedder, reranker=reranker, llm=llm,
             thresholds=service.Thresholds(settings.analysis_similarity_threshold, settings.analysis_min_rerank_score),
             selection=payload.selection, settings=settings,
+            precedents_factory=getattr(request.app.state, "precedents_session_factory", None),
         )
     except service.AnalysisError as error:
         raise HTTPException(status_code=error.status_code, detail=error.detail) from error

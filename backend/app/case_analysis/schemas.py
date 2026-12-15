@@ -99,6 +99,27 @@ class RetrievedSource(BaseModel):
     from_fact_ids: list[UUID]
 
 
+class PrecedentOut(BaseModel):
+    """A related Supreme Court judgment (precedents pilot; lawyer only, never the client dashboard)."""
+
+    judgment_id: UUID
+    case_number: str
+    division: Literal["AD", "HCD"] = Field(description="AD = Appellate Division, HCD = High Court Division")
+    judgment_date: str = Field(description="ISO date, or 'Date not stated in judgment' (never guessed)")
+    bench: list[str]
+    parties: str = Field(description="As published; family-case parties shown as initials")
+    areas: list[str]
+    segment_id: UUID
+    quote_kind: Literal["held", "ratio"]
+    quote: str = Field(description="Short held/ratio quote, verbatim from the judgment (redacted where required)")
+    source_url: str = Field(description="The Supreme Court's PDF of the judgment")
+    status_note: str = Field(description="Always shown: precedent status is not verified (may be overruled)")
+    score: float
+    similarity: float
+    verified: bool = Field(description="Quote re-checked against the approved precedents DB at analysis time")
+    statement_type: Literal["retrieved_source"] = "retrieved_source"
+
+
 class HearingRef(BaseModel):
     id: UUID
     number: int = Field(description="Hearing number in the case, in hearing order (1 = first)")
@@ -153,6 +174,10 @@ class AnalysisOut(BaseModel):
     precedent_note: str
     verification_summary: dict
     warnings: list[str]
+    precedents: list[PrecedentOut] = Field(default_factory=list, description=(
+        "Related approved judgments (PRECEDENTS_ENABLED only). Retrieved, not AI conclusions; status not verified."))
+    precedents_searched: bool = Field(default=False, description=(
+        "Precedent search ran for this version; with an empty list the UI says 'No precedent in knowledge base'"))
     provenance: Provenance
     review_status: Literal["draft"] = Field(default="draft", description="AI output is a draft (Rule 5)")
     created_by: UUID

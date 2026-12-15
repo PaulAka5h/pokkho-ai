@@ -22,6 +22,7 @@ import type {
   Activity,
   AnalysisSelection,
   CaseAnalysis,
+  Precedent,
   CaseDocument,
   CaseFact,
   CaseIntelligence,
@@ -782,6 +783,27 @@ function toAnalysis(row: Api["AnalysisOut"]): CaseAnalysis {
     abstainReason: row.abstain_reason,
     precedentNote: row.precedent_note,
     warnings: row.warnings,
+    precedents: (row.precedents ?? []).map(toPrecedent),
+    precedentsSearched: row.precedents_searched ?? false,
+  };
+}
+
+// Backend NO_DATE: the judgment states no date; the UI shows its own label, never a guess.
+const PRECEDENT_NO_DATE = "Date not stated in judgment";
+
+function toPrecedent(row: Api["PrecedentOut"]): Precedent {
+  return {
+    judgmentId: row.judgment_id,
+    caseNumber: row.case_number,
+    division: row.division,
+    judgmentDate: row.judgment_date === PRECEDENT_NO_DATE ? null : row.judgment_date,
+    bench: row.bench,
+    parties: row.parties,
+    quoteKind: row.quote_kind,
+    quote: row.quote,
+    sourceUrl: row.source_url,
+    statusNote: row.status_note,
+    verified: row.verified,
   };
 }
 

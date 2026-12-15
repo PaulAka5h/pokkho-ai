@@ -1,0 +1,2737 @@
+{
+ "patterns": 24,
+ "relevance": "area-level (see module docstring)",
+ "before": {
+  "metrics": {
+   "precision_at_3": 0.733,
+   "cards_in_area": 60,
+   "relevant_cards": 44,
+   "in_area_patterns_with_0_cards": 0,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 12
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ]
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ]
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ]
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ]
+    },
+    {
+     "case_number": "CIVIL PETITION FOR LEAVE TO APPEAL No. 4506 of 2017",
+     "areas": [
+      "cheating_breach_of_trust"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 362 of 2017",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 470-471 of 2017",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 362 of 2017",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ]
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 214 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ]
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 8-9 of 2017",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 304 of 2016",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 214 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 111 of 2007",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "fam-1": [
+    {
+     "case_number": "CIVIL REVISION No. 2192 of 2023",
+     "areas": [
+      "family"
+     ]
+    },
+    {
+     "case_number": "Civil Appellate Jurisdiction) First Appeal No. 207 of 2013",
+     "areas": [
+      "family",
+      "land"
+     ]
+    },
+    {
+     "case_number": "Civil Revision No. 4775 of 2011",
+     "areas": [
+      "family"
+     ]
+    }
+   ],
+   "fam-2": [
+    {
+     "case_number": "Civil Appellate Jurisdiction) First Appeal No. 207 of 2013",
+     "areas": [
+      "family",
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL REVISION No. 2192 of 2023",
+     "areas": [
+      "family"
+     ]
+    },
+    {
+     "case_number": "Civil Revision No. 4775 of 2011",
+     "areas": [
+      "family"
+     ]
+    }
+   ],
+   "fam-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 76 of 2008",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 81 of 2008",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "fam-4": [
+    {
+     "case_number": "Civil Revision No. 4775 of 2011",
+     "areas": [
+      "family"
+     ]
+    },
+    {
+     "case_number": "CIVIL REVISION No. 2192 of 2023",
+     "areas": [
+      "family"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 74 of 2010",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 25 of 2005",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 196 of 2009",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 304 of 2016",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 111 of 2007",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 07 of 2012",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "land-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 07 of 2012",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 253 of 2015",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "out-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 362 of 2017",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 81 of 2008",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "out-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 81 of 2008",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "Civil Revision No. 4775 of 2011",
+     "areas": [
+      "family"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ]
+    }
+   ],
+   "out-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 362 of 2017",
+     "areas": [
+      "land"
+     ]
+    }
+   ],
+   "out-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 128 of 2016",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 289 of 2015",
+     "areas": [
+      "land"
+     ]
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 304 of 2016",
+     "areas": [
+      "land"
+     ]
+    }
+   ]
+  }
+ },
+ "after_mentions_1_cut_0.0": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 40,
+   "relevant_cards": 40,
+   "in_area_patterns_with_0_cards": 3,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    },
+    {
+     "case_number": "CIVIL PETITION FOR LEAVE TO APPEAL No. 4506 of 2017",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "Now, conceptually it is possible to draw a sharp line that none would be spared, how high so ever, when there is corruption in whatever manner and wherever that"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 214 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Having discussed as above we are of the view that in the cases initiated by the agency(s)/ organization(s) other than the Commission at the pre-trial stage befo"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 89 of 2016",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "If we consider the above law coupled with the allegation made against the accused, we are of the view that the allegation as brought against the present respond"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 92 of 2023",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Hence, we hereby absolve and exonerate the contemnor, Mr. Sohel Rana. Nevertheless, it is crucial to issue a strong admonition, underscoring the significance of"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL APPEALS No. 67-71 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "To that end we are of the view that the government may consider to delegate the power to the Speaker of approval of reimbursement of the foreign medical expense"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [
+    {
+     "case_number": "Civil Revision No. 4775 of 2011",
+     "areas": [
+      "family"
+     ],
+     "quote": "(7) The District Judge may transfer an appeal to the Court of an Additional District Judge or a Subordinate Judge for hearing and disposal and may withdraw any "
+    }
+   ],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 25 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In case of Akhlesur Rohman and others V. Safarullah and others (14 BLD AD 20) the pre-emptor took a leading part in bringing about the transaction, he assisted "
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 196 of 2009",
+     "areas": [
+      "land"
+     ],
+     "quote": "The High Court Division measurably failed to appreciate this aspect and thus, miscarriage of justice has been occurred."
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 138 of 2009",
+     "areas": [
+      "land"
+     ],
+     "quote": "We acknowledge that in the realm of judicial proceedings related to land rights, where the plaintiff bears the weight of proof, the sanctity of RS records serve"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 253 of 2015",
+     "areas": [
+      "land"
+     ],
+     "quote": "Moreover, the High Court Division as well as this Division inaccurately decided that after the enforcement of the State Acquisition of Tenancy Act, 1950, there "
+    }
+   ],
+   "land-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 454-455 of 2017",
+     "areas": [
+      "land"
+     ],
+     "quote": "It is now the moot question before us whether in the facts and circumstances of the present case the Special Bench of the High Court Division committed error in"
+    }
+   ],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ },
+ "after_mentions_1_cut_0.6": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 35,
+   "relevant_cards": 35,
+   "in_area_patterns_with_0_cards": 3,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    },
+    {
+     "case_number": "CIVIL PETITION FOR LEAVE TO APPEAL No. 4506 of 2017",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "Now, conceptually it is possible to draw a sharp line that none would be spared, how high so ever, when there is corruption in whatever manner and wherever that"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 214 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Having discussed as above we are of the view that in the cases initiated by the agency(s)/ organization(s) other than the Commission at the pre-trial stage befo"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 89 of 2016",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "If we consider the above law coupled with the allegation made against the accused, we are of the view that the allegation as brought against the present respond"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 92 of 2023",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Hence, we hereby absolve and exonerate the contemnor, Mr. Sohel Rana. Nevertheless, it is crucial to issue a strong admonition, underscoring the significance of"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [
+    {
+     "case_number": "Civil Revision No. 4775 of 2011",
+     "areas": [
+      "family"
+     ],
+     "quote": "(7) The District Judge may transfer an appeal to the Court of an Additional District Judge or a Subordinate Judge for hearing and disposal and may withdraw any "
+    }
+   ],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 25 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In case of Akhlesur Rohman and others V. Safarullah and others (14 BLD AD 20) the pre-emptor took a leading part in bringing about the transaction, he assisted "
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 196 of 2009",
+     "areas": [
+      "land"
+     ],
+     "quote": "The High Court Division measurably failed to appreciate this aspect and thus, miscarriage of justice has been occurred."
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 138 of 2009",
+     "areas": [
+      "land"
+     ],
+     "quote": "We acknowledge that in the realm of judicial proceedings related to land rights, where the plaintiff bears the weight of proof, the sanctity of RS records serve"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 253 of 2015",
+     "areas": [
+      "land"
+     ],
+     "quote": "Moreover, the High Court Division as well as this Division inaccurately decided that after the enforcement of the State Acquisition of Tenancy Act, 1950, there "
+    }
+   ],
+   "land-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 454-455 of 2017",
+     "areas": [
+      "land"
+     ],
+     "quote": "It is now the moot question before us whether in the facts and circumstances of the present case the Special Bench of the High Court Division committed error in"
+    }
+   ],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ },
+ "after_mentions_1_cut_0.8": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 30,
+   "relevant_cards": 30,
+   "in_area_patterns_with_0_cards": 3,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 514 of 2010",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "So far as the last question is concerned, we are of the view that the operation of section 138 of the Act, 1881 cannot be obstructed or, in any way, circumvente"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 11-17 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The High Court Division on an application under section 561A of the Code of Criminal Procedure is not authorized to quash a proceeding adjudicating a disputed q"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 63-66 of 2017",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "There were 4 cheques issued by the respondent pursuant to one agreement which were presented for collection and those were returned with the endorsement, “payme"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    },
+    {
+     "case_number": "CIVIL PETITION FOR LEAVE TO APPEAL No. 4506 of 2017",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "Now, conceptually it is possible to draw a sharp line that none would be spared, how high so ever, when there is corruption in whatever manner and wherever that"
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 214 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Having discussed as above we are of the view that in the cases initiated by the agency(s)/ organization(s) other than the Commission at the pre-trial stage befo"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 89 of 2016",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "If we consider the above law coupled with the allegation made against the accused, we are of the view that the allegation as brought against the present respond"
+    },
+    {
+     "case_number": "CRIMINAL APPEAL No. 92 of 2023",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Hence, we hereby absolve and exonerate the contemnor, Mr. Sohel Rana. Nevertheless, it is crucial to issue a strong admonition, underscoring the significance of"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [
+    {
+     "case_number": "Civil Revision No. 4775 of 2011",
+     "areas": [
+      "family"
+     ],
+     "quote": "(7) The District Judge may transfer an appeal to the Court of an Additional District Judge or a Subordinate Judge for hearing and disposal and may withdraw any "
+    }
+   ],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 25 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In case of Akhlesur Rohman and others V. Safarullah and others (14 BLD AD 20) the pre-emptor took a leading part in bringing about the transaction, he assisted "
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 196 of 2009",
+     "areas": [
+      "land"
+     ],
+     "quote": "The High Court Division measurably failed to appreciate this aspect and thus, miscarriage of justice has been occurred."
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    }
+   ],
+   "land-4": [
+    {
+     "case_number": "CIVIL APPEAL No. 454-455 of 2017",
+     "areas": [
+      "land"
+     ],
+     "quote": "It is now the moot question before us whether in the facts and circumstances of the present case the Special Bench of the High Court Division committed error in"
+    }
+   ],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ },
+ "after_mentions_2_cut_0.0": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 30,
+   "relevant_cards": 30,
+   "in_area_patterns_with_0_cards": 5,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    },
+    {
+     "case_number": "CRIMINAL APPEALS No. 67-71 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "To that end we are of the view that the government may consider to delegate the power to the Speaker of approval of reimbursement of the foreign medical expense"
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 214 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Having discussed as above we are of the view that in the cases initiated by the agency(s)/ organization(s) other than the Commission at the pre-trial stage befo"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL APPEALS No. 67-71 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "To that end we are of the view that the government may consider to delegate the power to the Speaker of approval of reimbursement of the foreign medical expense"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 25 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In case of Akhlesur Rohman and others V. Safarullah and others (14 BLD AD 20) the pre-emptor took a leading part in bringing about the transaction, he assisted "
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 138 of 2009",
+     "areas": [
+      "land"
+     ],
+     "quote": "We acknowledge that in the realm of judicial proceedings related to land rights, where the plaintiff bears the weight of proof, the sanctity of RS records serve"
+    }
+   ],
+   "land-4": [],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ },
+ "after_mentions_2_cut_0.6": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 22,
+   "relevant_cards": 22,
+   "in_area_patterns_with_0_cards": 5,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 101 of 2014",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "It also divulges from the record that the writ petitioner has also not been supplied with the copy of charge."
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 214 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Having discussed as above we are of the view that in the cases initiated by the agency(s)/ organization(s) other than the Commission at the pre-trial stage befo"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 25 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In case of Akhlesur Rohman and others V. Safarullah and others (14 BLD AD 20) the pre-emptor took a leading part in bringing about the transaction, he assisted "
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 138 of 2009",
+     "areas": [
+      "land"
+     ],
+     "quote": "We acknowledge that in the realm of judicial proceedings related to land rights, where the plaintiff bears the weight of proof, the sanctity of RS records serve"
+    }
+   ],
+   "land-4": [],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ },
+ "after_mentions_2_cut_0.8": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 20,
+   "relevant_cards": 20,
+   "in_area_patterns_with_0_cards": 5,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 214 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Having discussed as above we are of the view that in the cases initiated by the agency(s)/ organization(s) other than the Commission at the pre-trial stage befo"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 25 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In case of Akhlesur Rohman and others V. Safarullah and others (14 BLD AD 20) the pre-emptor took a leading part in bringing about the transaction, he assisted "
+    },
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    }
+   ],
+   "land-4": [],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ },
+ "after_mentions_3_cut_0.0": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 26,
+   "relevant_cards": 26,
+   "in_area_patterns_with_0_cards": 5,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    },
+    {
+     "case_number": "CRIMINAL APPEALS No. 67-71 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "To that end we are of the view that the government may consider to delegate the power to the Speaker of approval of reimbursement of the foreign medical expense"
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL APPEALS No. 67-71 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "To that end we are of the view that the government may consider to delegate the power to the Speaker of approval of reimbursement of the foreign medical expense"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    }
+   ],
+   "land-4": [],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ },
+ "after_mentions_3_cut_0.6": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 18,
+   "relevant_cards": 18,
+   "in_area_patterns_with_0_cards": 5,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    }
+   ],
+   "land-4": [],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ },
+ "after_mentions_3_cut_0.8": {
+  "metrics": {
+   "precision_at_3": 1.0,
+   "cards_in_area": 18,
+   "relevant_cards": 18,
+   "in_area_patterns_with_0_cards": 5,
+   "patterns_in_area": 20,
+   "out_of_area_false_positive_cards": 0
+  },
+  "results": {
+   "ni-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "ni-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ni-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1059-1061 of 2024",
+     "areas": [
+      "ni_act_138"
+     ],
+     "quote": "But the crux of the contention is that whether the convict under Section 138(1) of the Negotiable Instruments Act can prefer appeal and get bail for some time i"
+    }
+   ],
+   "ch-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "ch-2": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-3": [
+    {
+     "case_number": "CRIMINAL APPEAL No. 64 of 2024",
+     "areas": [
+      "cheating_breach_of_trust"
+     ],
+     "quote": "636. This Court observed that- “From the above discussion, this Division holds the view that a revision under section 10(1A) of the Act of 1958 against an order"
+    }
+   ],
+   "ch-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-1": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1690 of 2022",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "Besides, it has already been discussed under what circumstances confessional statements of co-accused becomes relevant and weighty. That being the position, we "
+    }
+   ],
+   "bail-2": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    },
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 1308 of 2019",
+     "areas": [
+      "cheating_breach_of_trust",
+      "crpc_bail_quashing"
+     ],
+     "quote": "The plenitude of power under section 561A of the Code of Criminal Procedure by itself, makes it obligatory for the High Court Division to exercise the same with"
+    }
+   ],
+   "bail-3": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 516 of 2017",
+     "areas": [
+      "crpc_bail_quashing"
+     ],
+     "quote": "It appears that the High Court Division discharged the Rule on the findings that: (i) no cognizance had yet been taken against the petitioner as per section 4(1"
+    }
+   ],
+   "bail-4": [
+    {
+     "case_number": "CRIMINAL PETITION FOR LEAVE TO APPEAL No. 55-58 of 2023",
+     "areas": [
+      "ni_act_138",
+      "crpc_bail_quashing"
+     ],
+     "quote": "It is pertinent here to mention that Section 561A of the Code of Criminal Procedure do not empower the High Court Division to grant bail to a convict prisoner f"
+    }
+   ],
+   "fam-1": [],
+   "fam-2": [],
+   "fam-3": [],
+   "fam-4": [],
+   "land-1": [
+    {
+     "case_number": "CIVIL APPEAL No. 02 of 2005",
+     "areas": [
+      "land"
+     ],
+     "quote": "In the present case the vendor-opposite party Sekandar Mia sold the case land to pre-emptee-opposite party Feroj Mia who was a stranger in the case land and sai"
+    }
+   ],
+   "land-2": [
+    {
+     "case_number": "CIVIL APPEAL No. 96 of 2012",
+     "areas": [
+      "land"
+     ],
+     "quote": "The uniform view of this court is that if section 9 of the Specific Relief Act is utilised the plaintiff need not prove title and title of the defendant does no"
+    }
+   ],
+   "land-3": [
+    {
+     "case_number": "CIVIL APPEAL No. 35 of 2008",
+     "areas": [
+      "land"
+     ],
+     "quote": "But it is a cardinal principle of law that plaintiff has to prove his own case and he cannot be entitled to get a decree on the weakness of the defendant(s), if"
+    }
+   ],
+   "land-4": [],
+   "out-1": [],
+   "out-2": [],
+   "out-3": [],
+   "out-4": []
+  }
+ }
+}

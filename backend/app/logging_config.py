@@ -8,7 +8,10 @@ class StructuredJSONFormatter(logging.Formatter):
     # Model names, counts, schema names and fixed reason codes (e.g. "gemini:http_429") are
     # configuration or classification, never case data, prompts or model output.
     _safe_fields = ("request_id", "method", "path", "status_code", "exception_type", "provider", "model",
-                    "attempts", "schema", "reason")
+                    "attempts", "schema", "reason",
+                    # LLM timing (numbers, provider names, outcome codes): app.ai.structured
+                    "attempt", "outcome", "elapsed_ms", "timeout_s", "remaining_s", "spent_s", "budget_s",
+                    "time_left_s", "request_time_left_s", "providers", "timings", "reasons")
 
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {

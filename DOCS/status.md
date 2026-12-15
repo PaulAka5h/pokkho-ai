@@ -854,3 +854,92 @@ Migration `0044_priority_dashboard` (after `0043_client_summary_sections`; singl
   (ordering and reasons via the API, only own cases visible, another lawyer's cases/tasks hidden or 404, deadlines
   and overdue, task done/undo audit log, reassessment → tasks + draft deadline, digest once per day with only own
   cases).
+## Tasks by case and task quality (2026-12-14, branch `fix/tasks-by-case`)
+
+Migration `0045_task_quality` (after `0044_priority_dashboard`; single Alembic head): optional
+`lawyer_tasks.description`, and status `moved_to_analysis`.
+
+- **Grouped by case** (`task_groups` in `GET /api/v1/lawyer/priorities`): one collapsible card per case with the
+  title, case number (small), client names, "Next hearing in N days" and the open count. Groups follow the priority
+  list order (same score, same tie-breaks); inside a group open tasks sort by due date (undated last) then creation,
+  and done tasks collapse at the bottom. A manual task can be added inside a group (case prefilled).
+- **Filters:** case, open / done, due this week (within 7 days) or overdue, and "show done"
+  (`task_case_id`, `task_status`, `task_due`, `show_done`). Done tasks of the last 30 days are listed.
+- **Titles everywhere:** case title first, code as small secondary text; the Deadlines case dropdown reads
+  "<case title> (<code>)". A description is shown only when it adds to the title; source (reassessment number and
+  hearing date, or manual) and due date are small metadata.
+- **Task quality:** only actions become tasks. `app/priorities/task_quality.py` (deterministic, no LLM): English items
+  must start with an action verb (file, bring, prepare, request, serve ...); Bangla items must end in an imperative
+  (... করুন, ... দিন). Legal elements and open facts ("The petitioner must be aggrieved ...", "Date the notice was
+  served") go to the reassessment's new `analysis_notes` list (shown on the matter page) instead. The strategy prompt
+  now asks for requirements as verb-first steps (prompt version `strategy-tree-v4-actions`, so cached strategy runs
+  are not reused).
+- **One-time cleanup:** `ALEMBIC_DATABASE_URL=... uv run python -m app.priorities.cleanup_tasks` prints the open
+  reassessment tasks that are not actions (ids and counts; `--show-text` for the text) and changes nothing;
+  `--apply` marks them `moved_to_analysis` (never deleted) with one audit event per case. Not yet run on any
+  environment.
+- Tests: `backend/tests/test_tasks_by_case.py` (actions vs legal elements in English and Bangla, routing to analysis
+  notes, description dedup, grouping and ordering, filters, own cases only, a reassessment never creating a
+  non-action task, cleanup dry run then apply).
+
+## Precedents pilot (branch `feat/precedents-pilot`, started 2026-12-14)
+
+Internal pilot only (owner decisions 2026-12-14): lawyers see short held/ratio quotes plus a link to
+the court's PDF, never full text; nothing reaches clients or the public until the Supreme Court's
+permission is confirmed. Source research: `DOCS/precedents_source_research.md`.
+
+- **Step 2, crawler** (`data-scrapper/scraper/precedents/`):
+  - limits: one connection, at least 5 s (plus jitter) after the previous request *finished*, only
+    22:00-06:00 Asia/Dhaka; stops after 3 errors in a row; no automatic retries;
+  - files: listing pages and PDFs (sha256 names) are stored once under `data/raw/precedents/`
+    (git-ignored); runs are resumable;
+  - rules: sexual-offence and child cases (including custody and guardianship) are excluded on the
+    listing text and again on the full text;
+  - tests: `data-scrapper/tests/test_precedents_crawler.py`.
+- **Run 1 (2026-12-14 22:52-23:20 Dhaka):**
+  - listings: 150 requests; 7,072 judgments (AD 355, HCD 6,717);
+  - candidates: 400, all 175 rows whose listing text names an area, then 225 AD appeals and
+    petitions by case type (88% of listing summaries are one-liners like "Absolute");
+  - downloads: the first 50 (all AD), 52 requests, 22 MB.
+- **Step 3, structuring, rules only** (`backend/app/precedents/`, tests
+  `backend/tests/test_precedent_structure.py`):
+  - fields: bench, judgment date (header, else signed date, else hearing date), case number,
+    law-report citations (strings only), and Act/section references;
+  - segments: facts, issues, held, ratio and order. "Held" is preferably the court's own listing
+    summary located sentence by sentence in the judgment. Counsel's submissions and quotations of
+    other judgments are never ratio, and garbled legacy-font Bangla is never quoted;
+  - privacy: family parties are shown as initials, and child/victim names in quotes become
+    "[name withheld]";
+  - results for the first 50:
+    - 31 in the pilot areas (land 19, bail/561A 9, NI Act 138 5, cheating/breach of trust 2), 16 out
+      of scope, 3 excluded (Nari-o-Shishu);
+    - 29/31 have a date; 22 have the listing-matched held and 8 a rule-picked held;
+    - 3 are flagged `needs_llm` (2 with no order found, 1 with no held or ratio). The LLM fallback is
+      not built yet.
+- **Size** (`app.precedents.sizing`, measured on local Postgres with HNSW and GIN): 31 judgments =
+  406 chunks = 4.6 MB, projected **57 MB for 400** (about 6% of Neon's 1 GB free plan; the stop line
+  is 500 MB).
+- **Step 4, precedents DB schema:**
+  - setup: separate Alembic config `backend/alembic_precedents.ini`, migration
+    **`p0001_precedents_base`** (its own single head; the app DB head is unchanged), run with
+    `uv run alembic -c alembic_precedents.ini upgrade head` from `backend/`;
+  - access: RLS forced. The reader sees approved judgments only and never `full_text`; the loader
+    cannot delete; review batches are append-only;
+  - test: `backend/tests/test_precedents_db.py` runs against a local migrated test DB
+    (`PRECEDENTS_TEST_LOADER_URL` / `PRECEDENTS_TEST_READER_URL`) and is skipped otherwise. It
+    passed locally, along with the guards (wrong role, app database) and a downgrade and upgrade
+    round trip.
+- **2026-12-15 progress:**
+  - Loader (pending only), refresh (update in place, supersede, never delete), withdraw via a review batch.
+  - Structuring fixes: land rule, dates, sentence splitter, section refs, full-sentence held quotes, Act
+    citations without "section". Migrations p0002–p0004.
+  - Embeddings: e5-small ONNX, model and version stored per chunk.
+  - Crawl night 1: 267 PDFs in total.
+  - Approval: 3 by hand (spot-check), the rest by automated checks (reviewer "automated checks, approved by project
+    owner (not lawyer-reviewed)"); failures stay pending with `auto:` reasons in review_flags.
+  - Step 6 (DOCS/precedents_step6_plan.md), built and tested locally: `PRECEDENTS_ENABLED` (default false) plus
+    `PRECEDENTS_DATABASE_URL` (prec_reader only). Up to 3 verified held quotes are attached to the lawyer analysis as
+    `precedents`, with "Date not stated in judgment" for undated judgments and the "not verified (may be overruled)"
+    label. Never in findings, the client summary or /client.
+- **Not done yet:** Render settings, the LLM reasoning over precedents, the eval (20 fact patterns), wider High Court
+  family coverage, and lawyer review of the automatically approved judgments.

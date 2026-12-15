@@ -462,6 +462,25 @@ export type CaseAnalysis = {
   abstainReason: string | null;
   precedentNote: string;
   warnings: string[];
+  /** Related approved judgments (precedents pilot, lawyer only). Retrieved sources, not AI conclusions. */
+  precedents: Precedent[];
+  /** Precedent search ran for this version (feature on); empty + searched = "No precedent in knowledge base". */
+  precedentsSearched: boolean;
+};
+
+export type Precedent = {
+  judgmentId: string;
+  caseNumber: string;
+  division: "AD" | "HCD";
+  /** ISO date, or null when the judgment does not state one (never guessed). */
+  judgmentDate: string | null;
+  bench: string[];
+  parties: string;
+  quoteKind: "held" | "ratio";
+  quote: string;
+  sourceUrl: string;
+  statusNote: string;
+  verified: boolean;
 };
 
 export type StrategyMove = {
