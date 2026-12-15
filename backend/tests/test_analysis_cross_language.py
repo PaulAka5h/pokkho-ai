@@ -98,3 +98,15 @@ def test_cheque_facts_still_send_ni_act_s138():
     assert ranked[0]["hit"].section_number == "138"
     prompt = build_user_prompt(rows, select_provisions([e for e in ranked if e["score"] >= 0.82], rows))
     assert f'act="{ACT}" section="138"' in prompt
+
+
+def test_english_sections_cannot_crowd_a_bangla_only_act_out_of_the_prompt():
+    english = [{"hit": hit(uuid4(), f"SAMPLE_DATA_NOT_REAL_LAW English Act {i}", str(i), f"Rule {i} about gas.", 0.86)}
+               for i in range(10)]  # ten relevant English sections rank ahead of the Bangla one
+    gas = {"hit": hit(GAS_ID, GAS_ACT, "১৭", GAS_TEXT, 0.84)}
+    chosen = select_provisions([*english, gas], GAS_FACTS)
+    assert len(chosen) == 8 and GAS_ID in [p.chunk_id for p in chosen]
+    assert [p.chunk_id for p in chosen[:-1]] == [e["hit"].chunk_id for e in english[:7]]  # relevance order kept
+    assert chosen[-1].chunk_id == GAS_ID
+    only_english = select_provisions(english, GAS_FACTS)  # nothing Bangla to reserve for: unchanged
+    assert [p.chunk_id for p in only_english] == [e["hit"].chunk_id for e in english[:8]]

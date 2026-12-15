@@ -18,6 +18,7 @@ from app.rag.text import nfc
 # v3: short missing_information; v2: numbered [S#] sentences, quote refs
 PROMPT_VERSION = "case-analysis-v5"  # v5: empty answers are no longer cached or reused
 MAX_PROVISIONS = 8
+MIN_PER_LANGUAGE = 2  # slots kept for each statute language among the relevant hits (select_provisions)
 MAX_FACT_CHARS = 400  # a long lawyer-entered order is cut for the prompt; the stored fact is unchanged
 INPUT_TOKEN_BUDGET = 6000  # facts + provisions (estimated tokens, app.ai.usage.estimate_tokens)
 
@@ -140,9 +141,20 @@ def select_provisions(entries: list[dict], facts: list[FactInput],
     fact_words = {w.lower() for f in facts for w in re.findall(r"[\wঀ-৿]{4,}", nfc(f.statement))}
     section_language: dict = {}  # the language of a section's best-ranked chunk
     seen_chunks: set = set()
-    chosen: list[ProvisionInput] = []
-    for entry in entries:
-        hit = entry["hit"]
+    # Statute text in another language than the query scores lower (e5: an English fact against a Bangla Act
+    # ~0.03-0.05 below an English one), so English sections can fill every slot while the Act that applies is
+    # Bangla-only (the Gas Act 2010). The best MIN_PER_LANGUAGE hits of each language are therefore taken first.
+    per_language: dict = {}
+    reserved: set[int] = set()
+    for position, entry in enumerate(entries):
+        language = getattr(entry["hit"], "language", None)
+        if language is not None and per_language.get(language, 0) < MIN_PER_LANGUAGE:
+            per_language[language] = per_language.get(language, 0) + 1
+            reserved.add(position)
+    order = sorted(range(len(entries)), key=lambda p: (p not in reserved, p))
+    picked: list[tuple[int, ProvisionInput]] = []
+    for position in order:
+        hit = entries[position]["hit"]
         section = getattr(hit, "canonical_section_id", None) or hit.chunk_id
         language = getattr(hit, "language", None)
         if section in section_language:  # more chunks of a section already sent: same language only
@@ -156,15 +168,15 @@ def select_provisions(entries: list[dict], facts: list[FactInput],
             continue
         trimmed = None
         if _cost(sentences) > remaining:
-            if chosen and remaining < 400:
+            if picked and remaining < 400:
                 break
             trimmed = _trim(sentences, fact_words, max(remaining, 400))
-        chosen.append(ProvisionInput(hit.chunk_id, hit.act_title, hit.section_number, hit.text,
-                                     tuple(trimmed) if trimmed is not None else None))
+        picked.append((position, ProvisionInput(hit.chunk_id, hit.act_title, hit.section_number, hit.text,
+                                                tuple(trimmed) if trimmed is not None else None)))
         remaining -= _cost(trimmed or sentences)
-        if len(chosen) >= MAX_PROVISIONS:
+        if len(picked) >= MAX_PROVISIONS:
             break
-    return chosen
+    return [provision for _, provision in sorted(picked, key=lambda item: item[0])]  # relevance order
 
 
 def prompt_stats(facts: list[FactInput], provisions: list[ProvisionInput], system: str, user: str) -> dict:
