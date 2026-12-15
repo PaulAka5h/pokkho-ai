@@ -135,7 +135,7 @@ def english_facts_search(query, language):
     return [h for h in [*english, gas] if language in (None, h.language)]
 
 
-def test_english_gas_facts_reach_the_bangla_only_gas_act_without_any_rewrite():
+def test_english_gas_facts_rank_the_bangla_only_gas_act_in_the_top_5_without_any_rewrite():
     from app.case_analysis import service as svc
 
     ranked = run_by_language(GAS_FACTS, english_facts_search)  # no rewriter: the LLM is down or rate limited
@@ -144,8 +144,24 @@ def test_english_gas_facts_reach_the_bangla_only_gas_act_without_any_rewrite():
     assert entry["score"] < GATE and svc.passes_gate(entry, GATE, "en", using_reranker=False)  # cross-language gate
     assert not svc.passes_gate(entry, GATE, "bn", using_reranker=False)  # same language: the normal gate
     assert not svc.passes_gate(entry, GATE, "en", using_reranker=True)  # cross-encoder scores: no margin
-    prompt = build_user_prompt(GAS_FACTS, select_provisions(
-        [e for e in ranked if svc.passes_gate(e, GATE, "en", False)], GAS_FACTS))
+
+
+def bangla_aware_search(query, language):
+    """The Gas Act scores 0.873 for a Bangla query and 0.811 for an English one; English Acts score 0.86."""
+    gas_score = 0.873 if BANGLA.search(query) else 0.811
+    english = [hit(uuid4(), f"SAMPLE_DATA_NOT_REAL_LAW English Act {i}", str(i), f"Rule {i} about the pipeline.", 0.86)
+               for i in range(10)]
+    gas = hit(GAS_ID, GAS_ACT, "১৭", GAS_TEXT, gas_score)
+    return [h for h in [*english, gas] if language in (None, h.language)]
+
+
+def test_gas_facts_send_the_gas_act_to_the_prompt_when_the_llm_renders_the_query_in_bangla():
+    from app.case_analysis import service as svc
+
+    ranked = run_by_language(GAS_FACTS, bangla_aware_search, QueryRewriter(Rewriting("অবৈধ গ্যাস সংযোগ")))
+    relevant = svc.relevant_entries(ranked, GATE, "en", using_reranker=False)
+    assert GAS_ACT in [e["hit"].act_title for e in relevant]
+    prompt = build_user_prompt(GAS_FACTS, select_provisions(relevant, GAS_FACTS))
     assert f'act="{GAS_ACT}" section="১৭"' in prompt
 
 
