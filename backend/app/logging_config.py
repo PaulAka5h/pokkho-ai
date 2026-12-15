@@ -14,7 +14,8 @@ class StructuredJSONFormatter(logging.Formatter):
                     "time_left_s", "request_time_left_s", "providers", "timings", "reasons",
                     "provisions", "findings", "verified", "failed", "stripped",
                     "finish_reason", "max_tokens", "response_chars", "input_tokens", "output_tokens",
-                    "reasoning_tokens", "reasoning_effort", "sections")
+                    "reasoning_tokens", "reasoning_effort", "sections", "facts", "chunk_ids", "candidates",
+                    "relevant", "threshold", "reranker")
 
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {

@@ -167,6 +167,18 @@ def select_provisions(entries: list[dict], facts: list[FactInput],
     return chosen
 
 
+def prompt_stats(facts: list[FactInput], provisions: list[ProvisionInput], system: str, user: str) -> dict:
+    """What the model is sent, without any fact or provision text: counts, ids, titles, estimated tokens."""
+    return {
+        "facts": len(facts), "fact_ids": [str(f.id) for f in facts],
+        "system_tokens_est": estimate_tokens(system), "user_tokens_est": estimate_tokens(user),
+        "provisions": [{"chunk_id": str(p.chunk_id), "act": p.act_title, "section": p.section,
+                        "sentences_sent": len(p.sentences) if p.sentences is not None else len(all_sentences(p.text)),
+                        "sentences_total": len(all_sentences(p.text)),
+                        "tokens_est": estimate_tokens(numbered_sentences(p.text, p.sentences))} for p in provisions],
+    }
+
+
 MAX_MISSING_WORDS = 20
 MAX_MISSING_ITEMS = 8
 

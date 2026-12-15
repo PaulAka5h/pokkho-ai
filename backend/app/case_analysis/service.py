@@ -34,6 +34,7 @@ from app.case_analysis.analyzer import (
     ProvisionInput,
     build_user_prompt,
     clean_missing,
+    prompt_stats,
     select_provisions,
 )
 from app.case_analysis.delta import DELTA_PROMPT_VERSION, DELTA_SYSTEM, AnalysisDelta, apply_delta, delta_prompt, eligible
@@ -231,18 +232,24 @@ class AnalysisRun:
 
 
 async def _generate_full(ctx: AIContext, llm, facts, provisions, chunks, incident_date, precedents, cache_input):
-    logger.info("analysis.prompt", extra={"event": "analysis.prompt", "provisions": len(provisions),
-                                          "sections": ",".join(f"{p.section}" for p in provisions)})
+    user = build_user_prompt(facts, provisions)
+    stats = prompt_stats(facts, provisions, SYSTEM_PROMPT, user)
+    logger.info("analysis.prompt", extra={
+        "event": "analysis.prompt", "facts": stats["facts"], "provisions": len(provisions),
+        "sections": ",".join(f"{p['act']} s.{p['section']}" for p in stats["provisions"]),
+        "chunk_ids": ",".join(p["chunk_id"] for p in stats["provisions"]),
+        "input_tokens": stats["system_tokens_est"] + stats["user_tokens_est"]})
     # The provisions cleared the relevance bar, so "no findings" is suspicious (a reasoning model cut off or
     # confused): accept= lets the next provider answer too; an answer nobody confirmed is not cached.
     generated = await structured_call(
-        ctx, llm, AnalysisDraft, SYSTEM_PROMPT, build_user_prompt(facts, provisions), feature="case_analysis",
+        ctx, llm, AnalysisDraft, SYSTEM_PROMPT, user, feature="case_analysis",
         prompt_version=PROMPT_VERSION, cache_input=cache_input, budget_seconds=ANALYSIS_BUDGET_SECONDS,
         accept=lambda draft: bool(draft.findings))
     # CPU-bound (quote location); off the event loop so other requests keep moving.
     findings, summary = await asyncio.to_thread(
         _verify, generated.value, chunks, {f.id for f in facts}, incident_date,
         {p.chunk_id for p in provisions}, precedents)
+    summary["prompt"] = stats  # saved with the analysis: what was sent (no text), for "why no findings?"
     return generated, findings, summary, generated.value.missing_information
 
 
@@ -356,6 +363,12 @@ async def run_analysis(
 
     relevant = [e for e in ranked if e["score"] >= threshold or keyword_relevant(e)]
     provisions = select_provisions(relevant, facts)
+    logger.info("analysis.retrieval", extra={
+        "event": "analysis.retrieval", "facts": len(facts), "threshold": round(threshold, 3),
+        "reranker": reranker.name, "candidates": len(ranked), "relevant": len(relevant),
+        "provisions": len(provisions),
+        "sections": ",".join(f"{e['hit'].act_title} s.{e['hit'].section_number}={e['score']:.2f}" for e in ranked[:6]),
+        "reasons": ",".join(retrieval_warnings)})
     entry_of = {e["hit"].chunk_id: e for e in relevant}
     retrieved_sources = [{
         "chunk_id": str(e["hit"].chunk_id), "act_title": e["hit"].act_title, "section_number": e["hit"].section_number,
