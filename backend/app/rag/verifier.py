@@ -47,6 +47,22 @@ def locate_in_chunk(quote: str | None, chunk_text: str, hint: tuple[int, int] | 
     return locate_quote(_SENTENCE_LABEL.sub("", quote), chunk_text, hint)
 
 
+def diagnose_quote(quote: str | None, cited_id: UUID, chunks: dict[UUID, dict]) -> list[str]:
+    """Content-free reason codes for a quote that is not in its cited provision (never the text itself)."""
+    if not quote or not quote.strip():
+        return ["quote_empty"]
+    codes = []
+    if _SENTENCE_LABEL.search(quote):
+        codes.append("quote_has_sentence_label")
+    if "..." in quote or "…" in quote:
+        codes.append("quote_has_ellipsis")
+    for other_id, chunk in chunks.items():
+        if other_id != cited_id and locate_in_chunk(quote, chunk["text"]) is not None:
+            codes.append("quote_belongs_to_another_provision")
+            break
+    return codes or ["quote_text_differs_from_provision"]
+
+
 _PROBABILITY = re.compile(r"\d{1,3}(?:\.\d+)?\s*%|\bper\s?cent\b|\bprobabilit\w*|\bodds\b|শতাংশ|সম্ভাবনা\s*\d", re.I)
 _CASE_CITATION = re.compile(r"\b\d{1,3}\s+(?:DLR|BLD|BLC|MLR|SCOB|BLT|ALR)\b|\b(?:DLR|BLD|BLC|SCOB)\s*\(|\bAIR\s+\d{4}\b"
                             r"|\b[A-Z][a-zA-Z.]+\s+(?:vs?\.?|versus)\s+[A-Z][a-zA-Z.]+")

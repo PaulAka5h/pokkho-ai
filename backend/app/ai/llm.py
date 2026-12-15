@@ -38,6 +38,14 @@ logger = logging.getLogger("pokkhoai")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
+class BadCompletion(ValueError):
+    """A completion that cannot be used: `reason` is the content-free code that is logged."""
+
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
 class LLMNotConfigured(RuntimeError):
     """The requested provider cannot run here; endpoints answer NOT_CONFIGURED."""
 
@@ -66,6 +74,7 @@ class OpenAICompatibleLLM:
     api_key: str | None = field(default=None, repr=False)
     json_mode: str = "json_schema"
     max_tokens: int | None = None  # per feature (app.ai.usage.MAX_OUTPUT_TOKENS)
+    reasoning_effort: str | None = None  # low|medium|high; reasoning models (gpt-oss) count reasoning in max_tokens
 
     def complete_json(self, system: str, user: str, schema_name: str, schema: dict[str, Any]) -> str:
         if self.json_mode == "json_schema":
@@ -83,6 +92,8 @@ class OpenAICompatibleLLM:
         }
         if self.max_tokens:
             body["max_tokens"] = self.max_tokens
+        if self.reasoning_effort:
+            body["reasoning_effort"] = self.reasoning_effort
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
         with httpx.Client(timeout=self.timeout, transport=self.transport) as client:
             response = client.post(f"{self.base_url.rstrip('/')}/chat/completions", json=body, headers=headers)
@@ -94,15 +105,31 @@ class OpenAICompatibleLLM:
             report_usage(usage.get("prompt_tokens"), usage.get("completion_tokens"),
                          details.get("cached_tokens") if isinstance(details, dict) else None)
         try:
-            content = payload["choices"][0]["message"]["content"]
+            choice = payload["choices"][0]
+            content = choice["message"]["content"]
         except (KeyError, IndexError, TypeError) as error:
             raise ValueError("unexpected completion shape") from error
+        finish = choice.get("finish_reason")
+        text_length = len(content) if isinstance(content, str) else 0
+        logger.info("llm.response", extra={
+            "event": "llm.response", "provider": self.provider, "model": self.model, "finish_reason": finish,
+            "max_tokens": self.max_tokens, "response_chars": text_length,
+            "input_tokens": (usage or {}).get("prompt_tokens") if isinstance(usage, dict) else None,
+            "output_tokens": (usage or {}).get("completion_tokens") if isinstance(usage, dict) else None,
+            "reasoning_tokens": _reasoning_tokens(usage), "reasoning_effort": self.reasoning_effort})
+        if finish == "length":  # cut off at max_tokens (often by reasoning): never a usable answer
+            raise BadCompletion("truncated")
         if not isinstance(content, str) or not content.strip():
-            raise ValueError("empty completion")
+            raise BadCompletion("empty_response")
         return _strip_fence(content)
 
 
 OllamaLLM = OpenAICompatibleLLM  # backwards-compatible name
+
+
+def _reasoning_tokens(usage: Any) -> int | None:
+    details = usage.get("completion_tokens_details") if isinstance(usage, dict) else None
+    return details.get("reasoning_tokens") if isinstance(details, dict) else None
 
 
 def _strip_fence(text: str) -> str:
@@ -217,6 +244,8 @@ def failure_reason(error: Exception) -> str:
     """Short, content-free reason for a provider error."""
     if isinstance(error, httpx.TimeoutException):
         return "timeout"
+    if isinstance(error, BadCompletion):
+        return error.reason
     status = getattr(getattr(error, "response", None), "status_code", None)
     if status is not None:
         return f"http_{status}"
@@ -302,8 +331,9 @@ def _build(name: str, settings: Settings, transport: httpx.BaseTransport | None)
         model = getattr(settings, f"{name}_model")
         if not key or not model:
             raise LLMNotConfigured("no_key_or_model")
+        effort = settings.groq_reasoning_effort if name == "groq" and model.startswith("openai/gpt-oss") else None
         return OpenAICompatibleLLM(getattr(settings, f"{name}_base_url"), model, timeout, transport,
-                                   provider=name, api_key=key, json_mode="json_object")
+                                   provider=name, api_key=key, json_mode="json_object", reasoning_effort=effort)
     if name == "ollama":
         if not settings.llm_base_url or not settings.llm_model:
             raise LLMNotConfigured("no_key_or_model")

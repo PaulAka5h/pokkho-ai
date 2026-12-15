@@ -31,6 +31,7 @@ Query text is never logged.
 
 import asyncio
 import logging
+from copy import copy
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from datetime import date
@@ -376,13 +377,26 @@ async def rewritten_search(
         return replace(first, hits=first.hits[:k], warnings=[*first.warnings, *extra]), rewrite
     scores: dict[UUID, float] = {}
     best: dict[UUID, SearchHit] = {}
+    top_dense: dict[UUID, float] = {}
+    top_rerank: dict[UUID, float] = {}
     for index, result in enumerate(results):
         weight = fusion.original if index == 0 else 1.0
         for rank, hit in enumerate(result.hits, start=1):
-            scores[hit.canonical_section_id] = (scores.get(hit.canonical_section_id, 0.0)
-                                                + weight / (fusion.rrf_k + rank))
-            best.setdefault(hit.canonical_section_id, hit)
+            section = hit.canonical_section_id
+            scores[section] = scores.get(section, 0.0) + weight / (fusion.rrf_k + rank)
+            best.setdefault(section, hit)
+            if hit.dense_similarity is not None:
+                top_dense[section] = max(top_dense.get(section, hit.dense_similarity), hit.dense_similarity)
+            if hit.rerank_score is not None:
+                top_rerank[section] = max(top_rerank.get(section, hit.rerank_score), hit.rerank_score)
     ranked = sorted(best, key=lambda c: (-scores[c], str(c)))
+    # A Bangla statute scores lower for an English query than for its Bangla variant (e5: ~0.81 against ~0.87
+    # for the Gas Act 2010): report the best similarity any variant reached, not the first variant's.
+    for section in ranked[:k]:
+        merged_hit = copy(best[section])
+        merged_hit.dense_similarity = top_dense.get(section, merged_hit.dense_similarity)
+        merged_hit.rerank_score = top_rerank.get(section, merged_hit.rerank_score)
+        best[section] = merged_hit
     warnings = list(dict.fromkeys(w for r in results for w in r.warnings))
     mode = "keyword_only" if any(r.retrieval_mode == "keyword_only" for r in results) else "hybrid"
     merged = SearchResult([best[c] for c in ranked[:k]], warnings, first.reranker, first.embedding_model,

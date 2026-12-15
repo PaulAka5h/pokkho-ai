@@ -16,8 +16,9 @@ from app.rag.text import nfc
 
 # v4: facts as compact JSON, provisions de-duplicated (bn/en) and trimmed to a token budget;
 # v3: short missing_information; v2: numbered [S#] sentences, quote refs
-PROMPT_VERSION = "case-analysis-v4"
+PROMPT_VERSION = "case-analysis-v5"  # v5: empty answers are no longer cached or reused
 MAX_PROVISIONS = 8
+MIN_PER_LANGUAGE = 2  # slots kept for each statute language among the relevant hits (select_provisions)
 MAX_FACT_CHARS = 400  # a long lawyer-entered order is cut for the prompt; the stored fact is unchanged
 INPUT_TOKEN_BUDGET = 6000  # facts + provisions (estimated tokens, app.ai.usage.estimate_tokens)
 
@@ -129,35 +130,65 @@ def _trim(sentences: list[tuple[int, str]], fact_words: set[str], budget: int) -
 
 def select_provisions(entries: list[dict], facts: list[FactInput],
                       budget: int = INPUT_TOKEN_BUDGET) -> list[ProvisionInput]:
-    """Top reranked hits, one per section (bn/en versions share canonical_section_id), within the budget.
+    """Top reranked hits within the budget: one language per section (bn/en versions share
+    canonical_section_id), but every relevant chunk of a section that spans several chunks (s.138's rule
+    and provisos are in one chunk, its sub-sections in the next; both are sent, not just the top one).
 
     Whole provisions are sent while they fit; a provision that does not fit is cut to its most relevant
     sentences (numbers kept, so quotes still map to the stored text). Facts are counted first.
     """
     remaining = budget - estimate_tokens(compact_facts(facts))
     fact_words = {w.lower() for f in facts for w in re.findall(r"[\wঀ-৿]{4,}", nfc(f.statement))}
-    seen: set = set()
-    chosen: list[ProvisionInput] = []
-    for entry in entries:
-        hit = entry["hit"]
+    section_language: dict = {}  # the language of a section's best-ranked chunk
+    seen_chunks: set = set()
+    # Statute text in another language than the query scores lower (e5: an English fact against a Bangla Act
+    # ~0.03-0.05 below an English one), so English sections can fill every slot while the Act that applies is
+    # Bangla-only (the Gas Act 2010). The best MIN_PER_LANGUAGE hits of each language are therefore taken first.
+    per_language: dict = {}
+    reserved: set[int] = set()
+    for position, entry in enumerate(entries):
+        language = getattr(entry["hit"], "language", None)
+        if language is not None and per_language.get(language, 0) < MIN_PER_LANGUAGE:
+            per_language[language] = per_language.get(language, 0) + 1
+            reserved.add(position)
+    order = sorted(range(len(entries)), key=lambda p: (p not in reserved, p))
+    picked: list[tuple[int, ProvisionInput]] = []
+    for position in order:
+        hit = entries[position]["hit"]
         section = getattr(hit, "canonical_section_id", None) or hit.chunk_id
-        if section in seen:
-            continue
-        seen.add(section)
+        language = getattr(hit, "language", None)
+        if section in section_language:  # more chunks of a section already sent: same language only
+            if language is None or language != section_language[section] or hit.chunk_id in seen_chunks:
+                continue
+        else:
+            section_language[section] = language
+        seen_chunks.add(hit.chunk_id)
         sentences = all_sentences(hit.text)
         if not sentences:
             continue
         trimmed = None
         if _cost(sentences) > remaining:
-            if chosen and remaining < 400:
+            if picked and remaining < 400:
                 break
             trimmed = _trim(sentences, fact_words, max(remaining, 400))
-        chosen.append(ProvisionInput(hit.chunk_id, hit.act_title, hit.section_number, hit.text,
-                                     tuple(trimmed) if trimmed is not None else None))
+        picked.append((position, ProvisionInput(hit.chunk_id, hit.act_title, hit.section_number, hit.text,
+                                                tuple(trimmed) if trimmed is not None else None)))
         remaining -= _cost(trimmed or sentences)
-        if len(chosen) >= MAX_PROVISIONS:
+        if len(picked) >= MAX_PROVISIONS:
             break
-    return chosen
+    return [provision for _, provision in sorted(picked, key=lambda item: item[0])]  # relevance order
+
+
+def prompt_stats(facts: list[FactInput], provisions: list[ProvisionInput], system: str, user: str) -> dict:
+    """What the model is sent, without any fact or provision text: counts, ids, titles, estimated tokens."""
+    return {
+        "facts": len(facts), "fact_ids": [str(f.id) for f in facts],
+        "system_tokens_est": estimate_tokens(system), "user_tokens_est": estimate_tokens(user),
+        "provisions": [{"chunk_id": str(p.chunk_id), "act": p.act_title, "section": p.section,
+                        "sentences_sent": len(p.sentences) if p.sentences is not None else len(all_sentences(p.text)),
+                        "sentences_total": len(all_sentences(p.text)),
+                        "tokens_est": estimate_tokens(numbered_sentences(p.text, p.sentences))} for p in provisions],
+    }
 
 
 MAX_MISSING_WORDS = 20

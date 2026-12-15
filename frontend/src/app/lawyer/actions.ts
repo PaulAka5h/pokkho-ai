@@ -380,10 +380,13 @@ async function withSummary(result: ActionResult, key: "extractedSummary" | "conf
   const copy = dictionaries[await getLanguage()].caseDetail.ai.byDocument;
   if (result.detail === "running") return { status: "ok", detail: copy.extractStarted } as const;
   const [first, second] = result.detail.split(":");
+  // "0 confirmed" is not an error: the facts were confirmed before (or need a one-by-one review).
   const text =
     key === "extractedSummary"
       ? format(copy.extractedSummary, { created: first, skipped: second ?? "0" })
-      : format(copy.confirmedSummary, { count: first });
+      : first === "0"
+        ? copy.confirmedNone
+        : format(copy.confirmedSummary, { count: first });
   return { status: "ok", detail: text } as const;
 }
 

@@ -34,6 +34,7 @@ from app.case_analysis.analyzer import (
     ProvisionInput,
     build_user_prompt,
     clean_missing,
+    prompt_stats,
     select_provisions,
 )
 from app.case_analysis.delta import DELTA_PROMPT_VERSION, DELTA_SYSTEM, AnalysisDelta, apply_delta, delta_prompt, eligible
@@ -57,11 +58,12 @@ from app.precedents.search import (
 )
 from app.rag.search.providers import QueryEmbedder, Reranker
 from app.rag.search.query_rewrite import QueryRewriter, get_query_rewriter, resolve_rewrites
-from app.rag.search.retrieval import KEYWORD_ONLY_WARNING, hybrid_search, rewritten_search
+from app.rag.search.retrieval import DEFAULT_FUSION, KEYWORD_ONLY_WARNING, hybrid_search, rewritten_search
 from app.rag.quote_locator import segment_hint
 from app.rag.text import BANGLA_STOPWORDS, normalize_for_match
 from app.rag.verifier import (
     NO_PRECEDENT_NOTE,
+    diagnose_quote,
     judgments_available,
     load_chunks,
     locate_in_chunk,
@@ -72,6 +74,7 @@ from app.rag.verifier import (
 logger = logging.getLogger("pokkhoai")
 QUERIES_PER_FACT = 2
 HITS_PER_QUERY = 5
+CASE_HITS = 10  # hits taken from the whole-case query
 
 
 NO_PROVISION_MISSING = (
@@ -124,37 +127,116 @@ def fact_queries(fact: FactInput) -> list[str]:
     return queries[:QUERIES_PER_FACT]
 
 
+CASE_QUERY_CHARS = 1000  # the same limit as the research search box (ResearchSearchRequest.query)
+CASE_QUERY_WEIGHT = DEFAULT_FUSION.original  # the whole-case query counts like a typed query in rewritten_search
+
+
+def case_query(facts: list[FactInput]) -> str:
+    """One query for the whole case: every fact's statement, each cut to its share of CASE_QUERY_CHARS.
+
+    Single facts pull in whatever section matches their wording (a police statement finds CrPC s.162); the
+    case as a whole is about a cheque, a gas explosion, ... and finds the offence provision, like a lawyer's
+    own query in /research/search."""
+    share = max(80, CASE_QUERY_CHARS // max(1, len(facts)))
+    parts = [" ".join(normalize_for_match(f.statement).split())[:share] for f in facts]
+    return " ".join(parts)[:CASE_QUERY_CHARS]
+
+
+_BANGLA_CHAR = re.compile(r"[ঀ-৿]")
+CROSS_LANGUAGE_MARGIN = 0.03  # e5 scores an English query against Bangla statute text ~0.03-0.05 below English text
+
+
+def query_language(text_value: str) -> str:
+    """"bn" when most letters are Bangla script, else "en" (the language the statute text must be searched in too)."""
+    letters = [c for c in text_value if c.isalpha()]
+    return "bn" if letters and sum(bool(_BANGLA_CHAR.match(c)) for c in letters) * 2 > len(letters) else "en"
+
+
+def other_language(language: str) -> str:
+    return "en" if language == "bn" else "bn"
+
+
+def _variant_in(rewrite, target: str, fallback: str) -> str:
+    """The rewrite's variant written in `target` (the LLM's Bangla/English rendering), else the query as typed."""
+    if rewrite is not None and not rewrite.failed:
+        for candidate in rewrite.queries[1:]:
+            if query_language(candidate) == target and not (target == "en" and candidate == fallback):
+                return candidate
+    return fallback
+
+
+def passes_gate(entry: dict, threshold: float, facts_language: str, using_reranker: bool) -> bool:
+    """The relevance gate. A statute in the other language than the facts is gated a little lower
+    (CROSS_LANGUAGE_MARGIN); only for cosine scores, a cross-encoder score is language-neutral."""
+    other = not using_reranker and entry["hit"].language not in (None, facts_language)
+    return entry["score"] >= threshold - (CROSS_LANGUAGE_MARGIN if other else 0.0)
+
+
 async def _retrieve(session, facts, embedder, reranker, incident_date, language,
                     keyword_fallback: bool = True, rewriter: QueryRewriter | None = None,
                     llm_calls: list[int] | None = None, case_id: UUID | None = None) -> tuple[list[dict], list[str]]:
-    """Searches per fact; with a rewriter, every fact statement is also LLM-rewritten, all of
-    them in ONE batched call (cached statements cost nothing; app.rag.search.query_rewrite).
-    `llm_calls`, if given, counts the rewrite calls."""
+    """The same retrieval as /research/search (rewritten_search: hybrid search of the query and its LLM
+    variants), run for the whole case and for each fact; the lists are fused by weighted RRF.
+
+    A provision is ranked by how many of these searches found it and how high, so the section the whole
+    case is about outranks one a single fact happens to resemble. Its `score` (relevance gate) stays the
+    best similarity it reached in any search. With a rewriter, the case query and every fact statement
+    are LLM-rewritten in ONE batched call (cached statements cost nothing). `llm_calls` counts the calls."""
     by_chunk: dict[UUID, dict[str, Any]] = {}
     warnings: set[str] = set()
-    rewrites = []
+    # kind, query, weight, k, fact id, statute language restriction, query whose rewrite supplies the text
+    searches: list[tuple[str, str, float, int, UUID | None, str | None, str | None]] = []
+    if len(facts) > 1:
+        whole = case_query(facts)
+        searches.append(("case", whole, CASE_QUERY_WEIGHT, CASE_HITS, None, None, None))
+    for fact in facts:
+        for index, query in enumerate(fact_queries(fact)):
+            searches.append(("fact" if index == 0 else "fact_keywords", query, 1.0, HITS_PER_QUERY, fact.id, None, None))
+    if language is None:
+        # Statutes in the other language than the facts (English facts, Bangla-only Gas Act 2010) are searched
+        # on their own, in that language, so same-language sections cannot fill the whole result list.
+        for kind, query, weight, k, fact_id, *_ in list(searches):
+            if kind in ("case", "fact"):
+                searches.append((f"{kind}_other_language", query, weight, k, fact_id,
+                                 other_language(query_language(query)), query))
+    rewrites: dict[str, Any] = {}
     if rewriter is not None:
-        rewrites, calls = await resolve_rewrites(session, rewriter, [fact_queries(f)[0] for f in facts], case_id)
+        firsts = [q for kind, q, *_ in searches if kind in ("case", "fact")]
+        found, calls = await resolve_rewrites(session, rewriter, firsts, case_id)
+        rewrites = dict(zip(firsts, found))
         if llm_calls is not None:
             llm_calls[0] += calls
-    for position, fact in enumerate(facts):
-        for index, query in enumerate(fact_queries(fact)):
-            if index == 0 and rewriter is not None:
-                result, _ = await rewritten_search(
-                    session, query=query, rewriter=rewriter, embedder=embedder, reranker=reranker,
-                    language=language, incident_date=incident_date, k=HITS_PER_QUERY,
-                    keyword_fallback=keyword_fallback, rewrite=rewrites[position])
-            else:
-                result = await hybrid_search(session, query=query, embedder=embedder, reranker=reranker,
-                                             language=language, incident_date=incident_date, k=HITS_PER_QUERY,
-                                             keyword_fallback=keyword_fallback)
-            warnings.update(result.warnings)
-            for hit in result.hits:
-                score = hit.rerank_score if hit.rerank_score is not None else (hit.dense_similarity or 0.0)
-                entry = by_chunk.setdefault(hit.chunk_id, {"hit": hit, "score": score, "facts": set()})
-                entry["score"] = max(entry["score"], score)
-                entry["facts"].add(fact.id)
-    ranked = sorted(by_chunk.values(), key=lambda e: -e["score"])
+    for kind, query, weight, k, fact_id, restrict, source in searches:
+        rewrite = rewrites.get(query) if kind in ("case", "fact") else None
+        if restrict is not None:  # one search in the other language: the LLM's rendering of the query, else as typed
+            query = _variant_in(rewrites.get(source), restrict, source)
+            result = await hybrid_search(session, query=query, embedder=embedder, reranker=reranker,
+                                         language=restrict, incident_date=incident_date, k=k,
+                                         keyword_fallback=keyword_fallback)
+        elif rewrite is not None:
+            result, _ = await rewritten_search(
+                session, query=query, rewriter=rewriter, embedder=embedder, reranker=reranker,
+                language=language, incident_date=incident_date, k=k, keyword_fallback=keyword_fallback,
+                rewrite=rewrite)
+        else:
+            result = await hybrid_search(session, query=query, embedder=embedder, reranker=reranker,
+                                         language=language, incident_date=incident_date, k=k,
+                                         keyword_fallback=keyword_fallback)
+        warnings.update(result.warnings)
+        logger.info("analysis.query", extra={
+            "event": "analysis.query", "kind": kind, "chars": len(query),
+            "variants": len(rewrite.queries) if rewrite is not None else 1,
+            "reasons": "rewrite_failed" if rewrite is not None and rewrite.failed else "",
+            "sections": ",".join(f"{h.act_title} s.{h.section_number}={h.dense_similarity or 0:.2f}"
+                                 for h in result.hits[:3])})
+        for rank, hit in enumerate(result.hits, start=1):
+            score = hit.rerank_score if hit.rerank_score is not None else (hit.dense_similarity or 0.0)
+            entry = by_chunk.setdefault(hit.chunk_id, {"hit": hit, "score": score, "facts": set(), "fused": 0.0})
+            entry["score"] = max(entry["score"], score)
+            entry["fused"] += weight / (DEFAULT_FUSION.rrf_k + rank)
+            if fact_id is not None:
+                entry["facts"].add(fact_id)
+    ranked = sorted(by_chunk.values(), key=lambda e: (-e["fused"], -e["score"]))
     return ranked, sorted(warnings)
 
 
@@ -164,9 +246,12 @@ def _verify(draft: AnalysisDraft, chunks: dict, fact_ids: set[UUID], incident_da
                              "citations_verified": 0, "citations_failed": 0, "elements_unverified": 0,
                              "fact_links_removed": 0, "quotes_repaired": 0, "quotes_dropped": 0,
                              "scrub_flags": []}
+    rejections = summary["rejections"] = []  # content-free: ids, codes and lengths, never quote text
     for finding in draft.findings:
         if finding.chunk_id not in retrieved_ids:
             summary["stripped_not_retrieved"] += 1  # only retrieved text may be cited
+            rejections.append({"chunk_id": str(finding.chunk_id), "reason": "chunk_not_retrieved",
+                               "quote_chars": len(finding.quote)})
             continue
         chunk_text = chunks.get(finding.chunk_id, {}).get("text", "")
         ref = finding.quote_ref if finding.quote_ref.chunk_id == finding.chunk_id else None
@@ -175,6 +260,12 @@ def _verify(draft: AnalysisDraft, chunks: dict, fact_ids: set[UUID], incident_da
         summary["citations_verified" if citation.verified else "citations_failed"] += 1
         summary["quotes_repaired"] += any(w.startswith("quote_repaired") for w in citation.warnings)
         summary["quotes_dropped"] += citation.quote is None
+        if not citation.verified:
+            codes = list(citation.failures)
+            if "quote_not_in_source" in codes:
+                codes += diagnose_quote(finding.quote, finding.chunk_id, chunks)
+            rejections.append({"chunk_id": str(finding.chunk_id), "reason": ",".join(codes),
+                               "quote_chars": len(finding.quote), "quote_ref": finding.quote_ref.chunk_id == finding.chunk_id})
         dropped_elements = 0
         elements = []
         for element in finding.elements:
@@ -221,13 +312,24 @@ class AnalysisRun:
 
 
 async def _generate_full(ctx: AIContext, llm, facts, provisions, chunks, incident_date, precedents, cache_input):
+    user = build_user_prompt(facts, provisions)
+    stats = prompt_stats(facts, provisions, SYSTEM_PROMPT, user)
+    logger.info("analysis.prompt", extra={
+        "event": "analysis.prompt", "facts": stats["facts"], "provisions": len(provisions),
+        "sections": ",".join(f"{p['act']} s.{p['section']}" for p in stats["provisions"]),
+        "chunk_ids": ",".join(p["chunk_id"] for p in stats["provisions"]),
+        "input_tokens": stats["system_tokens_est"] + stats["user_tokens_est"]})
+    # The provisions cleared the relevance bar, so "no findings" is suspicious (a reasoning model cut off or
+    # confused): accept= lets the next provider answer too; an answer nobody confirmed is not cached.
     generated = await structured_call(
-        ctx, llm, AnalysisDraft, SYSTEM_PROMPT, build_user_prompt(facts, provisions), feature="case_analysis",
-        prompt_version=PROMPT_VERSION, cache_input=cache_input, budget_seconds=ANALYSIS_BUDGET_SECONDS)
+        ctx, llm, AnalysisDraft, SYSTEM_PROMPT, user, feature="case_analysis",
+        prompt_version=PROMPT_VERSION, cache_input=cache_input, budget_seconds=ANALYSIS_BUDGET_SECONDS,
+        accept=lambda draft: bool(draft.findings))
     # CPU-bound (quote location); off the event loop so other requests keep moving.
     findings, summary = await asyncio.to_thread(
         _verify, generated.value, chunks, {f.id for f in facts}, incident_date,
         {p.chunk_id for p in provisions}, precedents)
+    summary["prompt"] = stats  # saved with the analysis: what was sent (no text), for "why no findings?"
     return generated, findings, summary, generated.value.missing_information
 
 
@@ -255,14 +357,14 @@ PRECEDENT_QUERY_CHARS = 1500
 async def _related_precedents(factory: async_sessionmaker[AsyncSession] | None, facts: list[FactInput],
                               embedder: QueryEmbedder,
                               citations: list[tuple[str | None, str | None]],
-                              enabled_areas: set[str] | None = None) -> tuple[list[dict], list[str]]:
+                              enabled_areas: set[str] | None = None) -> tuple[list[dict], list[str], bool]:
     """Up to 3 approved, re-verified judgments that share an Act + section (and pilot area) with this
     analysis's verified citations (lawyer-only; flag-gated). Optional: any failure leaves the analysis
-    unchanged with a warning."""
+    unchanged with a warning. The last value is True only when a search actually ran."""
     statutes = cited_statutes(citations)
     areas = areas_of(statutes) & enabled_areas if enabled_areas is not None else areas_of(statutes)
     if factory is None or not areas:
-        return [], []
+        return [], [], False
     query = " ".join(f.statement for f in facts)[:PRECEDENT_QUERY_CHARS]
     try:
         vector = await asyncio.to_thread(embedder.embed_query, query)
@@ -273,8 +375,8 @@ async def _related_precedents(factory: async_sessionmaker[AsyncSession] | None, 
             verified = await verify_precedents(session, found)
     except Exception:  # noqa: BLE001 - precedents are optional; never fail the analysis
         logger.warning("precedents.unavailable", extra={"event": "precedents.unavailable"})
-        return [], [UNAVAILABLE_WARNING]
-    return [p.to_dict() for p in verified], warnings
+        return [], [UNAVAILABLE_WARNING], False
+    return [p.to_dict() for p in verified], warnings, True
 
 
 async def run_analysis(
@@ -337,10 +439,19 @@ async def run_analysis(
     def keyword_relevant(entry: dict) -> bool:
         hit = entry["hit"]
         return (keyword_only and hit.dense_similarity is None and hit.sparse_rank is not None
-                and max(keyword_support(statements[f], hit.text) for f in entry["facts"]) >= KEYWORD_MIN_SHARED_WORDS)
+                and max(keyword_support(statements[f], hit.text) for f in (entry["facts"] or statements))
+                >= KEYWORD_MIN_SHARED_WORDS)
 
-    relevant = [e for e in ranked if e["score"] >= threshold or keyword_relevant(e)]
+    facts_language = query_language(case_query(facts))
+    relevant = [e for e in ranked
+                if passes_gate(e, threshold, facts_language, using_reranker) or keyword_relevant(e)]
     provisions = select_provisions(relevant, facts)
+    logger.info("analysis.retrieval", extra={
+        "event": "analysis.retrieval", "facts": len(facts), "threshold": round(threshold, 3),
+        "reranker": reranker.name, "candidates": len(ranked), "relevant": len(relevant),
+        "provisions": len(provisions),
+        "sections": ",".join(f"{e['hit'].act_title} s.{e['hit'].section_number}={e['score']:.2f}" for e in ranked[:6]),
+        "reasons": ",".join(retrieval_warnings)})
     entry_of = {e["hit"].chunk_id: e for e in relevant}
     retrieved_sources = [{
         "chunk_id": str(e["hit"].chunk_id), "act_title": e["hit"].act_title, "section_number": e["hit"].section_number,
@@ -350,7 +461,10 @@ async def run_analysis(
     selection_json = selection.model_dump(mode="json") if selection and selection.active else None
     input_hash = hashlib.sha256(json.dumps([PROMPT_VERSION, fact_hash, [s["chunk_id"] for s in retrieved_sources],
                                             str(incident_date), selection_json]).encode()).digest()
-    if (trigger == "manual" and previous is not None and previous["origin"] == "ai"
+    # An earlier run that sent provisions to the model and still abstained is re-run, not reused.
+    previous_abstained = bool(previous is not None and previous["result"].get("abstain_reason")
+                              and previous["result"].get("retrieved_sources"))
+    if (trigger == "manual" and previous is not None and previous["origin"] == "ai" and not previous_abstained
             and previous["input_hash"] is not None and bytes(previous["input_hash"]) == input_hash):
         logger.info("analysis.unchanged", extra={"event": "analysis.unchanged", "version": previous["version"]})
         return AnalysisRun(previous["id"], unchanged=True, mode="unchanged")
@@ -363,7 +477,7 @@ async def run_analysis(
     provider, model, attempts, mode = "none", None, 0, "full"  # no model call unless a provision is found
 
     if not provisions:
-        best = round(ranked[0]["score"], 4) if ranked else None
+        best = round(max(e["score"] for e in ranked), 4) if ranked else None
         abstain_reason = (f"insufficient_information: no retrieved provision reached the relevance threshold "
                           f"({'rerank' if using_reranker else 'similarity'} >= {threshold}; best {best}).")
         missing = [NO_PROVISION_MISSING]
@@ -385,21 +499,32 @@ async def run_analysis(
         # Abstain only when no finding has a verified citation. Findings whose element
         # quotes failed are kept, labelled unverified and capped at insufficient.
         if not any(f["section_citation"]["verified"] for f in findings):
-            abstain_reason = "insufficient_information: no finding has a verified citation."
+            abstain_reason = ("insufficient_information: the model returned no findings." if not findings
+                              else "insufficient_information: no finding has a verified citation.")
+        logger.info("analysis.verification", extra={
+            "event": "analysis.verification", "provider": provider, "model": model, "attempts": attempts,
+            "provisions": len(provisions), "findings": len(findings),
+            "verified": summary.get("citations_verified"), "failed": summary.get("citations_failed"),
+            "stripped": summary.get("stripped_not_retrieved"),
+            "reasons": ";".join(r["reason"] for r in summary.get("rejections", []))})
 
     verified_citations = [(f["section_citation"].get("act_title"), f["section_citation"].get("section"))
                           for f in findings if f["section_citation"].get("verified")]
-    related_precedents, precedent_warnings = await _related_precedents(precedents_factory, facts, embedder,
+    related_precedents, precedent_warnings, precedents_searched = await _related_precedents(
+        precedents_factory, facts, embedder,
                                                                        verified_citations,
                                                                        set(settings.precedents_areas))
     warnings.extend(precedent_warnings)
     status = "insufficient_information" if abstain_reason else "succeeded"
     result = {
         "findings": findings, "missing_information": missing, "retrieved_sources": retrieved_sources,
-        "abstain_reason": abstain_reason, "precedent_note": "" if precedents else NO_PRECEDENT_NOTE,
+        "abstain_reason": abstain_reason,
+        # With the precedent search on, judgments live in their own database: the UI says "No precedent in
+        # knowledge base" only when that search ran and found nothing, so no "none ingested" note here.
+        "precedent_note": "" if precedents or precedents_factory is not None else NO_PRECEDENT_NOTE,
         "verification_summary": summary, "warnings": sorted(set(warnings)), "mode": mode,
-        "queries": sum(len(fact_queries(f)) for f in facts), "threshold": threshold,
-        "precedents": related_precedents, "precedents_searched": precedents_factory is not None,
+        "queries": sum(len(fact_queries(f)) for f in facts) + (len(facts) > 1), "threshold": threshold,
+        "precedents": related_precedents, "precedents_searched": precedents_searched,
     }
     async with user_transaction(session_factory, user_id) as session:
         run_id = await session.scalar(text(
