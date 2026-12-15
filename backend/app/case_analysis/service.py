@@ -142,6 +142,36 @@ def case_query(facts: list[FactInput]) -> str:
     return " ".join(parts)[:CASE_QUERY_CHARS]
 
 
+_BANGLA_CHAR = re.compile(r"[ঀ-৿]")
+CROSS_LANGUAGE_MARGIN = 0.03  # e5 scores an English query against Bangla statute text ~0.03-0.05 below English text
+
+
+def query_language(text_value: str) -> str:
+    """"bn" when most letters are Bangla script, else "en" (the language the statute text must be searched in too)."""
+    letters = [c for c in text_value if c.isalpha()]
+    return "bn" if letters and sum(bool(_BANGLA_CHAR.match(c)) for c in letters) * 2 > len(letters) else "en"
+
+
+def other_language(language: str) -> str:
+    return "en" if language == "bn" else "bn"
+
+
+def _variant_in(rewrite, target: str, fallback: str) -> str:
+    """The rewrite's variant written in `target` (the LLM's Bangla/English rendering), else the query as typed."""
+    if rewrite is not None and not rewrite.failed:
+        for candidate in rewrite.queries[1:]:
+            if query_language(candidate) == target and not (target == "en" and candidate == fallback):
+                return candidate
+    return fallback
+
+
+def passes_gate(entry: dict, threshold: float, facts_language: str, using_reranker: bool) -> bool:
+    """The relevance gate. A statute in the other language than the facts is gated a little lower
+    (CROSS_LANGUAGE_MARGIN); only for cosine scores, a cross-encoder score is language-neutral."""
+    other = not using_reranker and entry["hit"].language not in (None, facts_language)
+    return entry["score"] >= threshold - (CROSS_LANGUAGE_MARGIN if other else 0.0)
+
+
 async def _retrieve(session, facts, embedder, reranker, incident_date, language,
                     keyword_fallback: bool = True, rewriter: QueryRewriter | None = None,
                     llm_calls: list[int] | None = None, case_id: UUID | None = None) -> tuple[list[dict], list[str]]:
@@ -154,22 +184,36 @@ async def _retrieve(session, facts, embedder, reranker, incident_date, language,
     are LLM-rewritten in ONE batched call (cached statements cost nothing). `llm_calls` counts the calls."""
     by_chunk: dict[UUID, dict[str, Any]] = {}
     warnings: set[str] = set()
-    searches: list[tuple[str, str, float, int, UUID | None]] = []  # kind, query, weight, k, fact id
+    # kind, query, weight, k, fact id, statute language restriction, query whose rewrite supplies the text
+    searches: list[tuple[str, str, float, int, UUID | None, str | None, str | None]] = []
     if len(facts) > 1:
-        searches.append(("case", case_query(facts), CASE_QUERY_WEIGHT, CASE_HITS, None))
+        whole = case_query(facts)
+        searches.append(("case", whole, CASE_QUERY_WEIGHT, CASE_HITS, None, None, None))
     for fact in facts:
         for index, query in enumerate(fact_queries(fact)):
-            searches.append(("fact" if index == 0 else "fact_keywords", query, 1.0, HITS_PER_QUERY, fact.id))
+            searches.append(("fact" if index == 0 else "fact_keywords", query, 1.0, HITS_PER_QUERY, fact.id, None, None))
+    if language is None:
+        # Statutes in the other language than the facts (English facts, Bangla-only Gas Act 2010) are searched
+        # on their own, in that language, so same-language sections cannot fill the whole result list.
+        for kind, query, weight, k, fact_id, *_ in list(searches):
+            if kind in ("case", "fact"):
+                searches.append((f"{kind}_other_language", query, weight, k, fact_id,
+                                 other_language(query_language(query)), query))
     rewrites: dict[str, Any] = {}
     if rewriter is not None:
-        firsts = [q for kind, q, *_ in searches if kind != "fact_keywords"]
+        firsts = [q for kind, q, *_ in searches if kind in ("case", "fact")]
         found, calls = await resolve_rewrites(session, rewriter, firsts, case_id)
         rewrites = dict(zip(firsts, found))
         if llm_calls is not None:
             llm_calls[0] += calls
-    for kind, query, weight, k, fact_id in searches:
-        rewrite = rewrites.get(query) if kind != "fact_keywords" else None
-        if rewrite is not None:
+    for kind, query, weight, k, fact_id, restrict, source in searches:
+        rewrite = rewrites.get(query) if kind in ("case", "fact") else None
+        if restrict is not None:  # one search in the other language: the LLM's rendering of the query, else as typed
+            query = _variant_in(rewrites.get(source), restrict, source)
+            result = await hybrid_search(session, query=query, embedder=embedder, reranker=reranker,
+                                         language=restrict, incident_date=incident_date, k=k,
+                                         keyword_fallback=keyword_fallback)
+        elif rewrite is not None:
             result, _ = await rewritten_search(
                 session, query=query, rewriter=rewriter, embedder=embedder, reranker=reranker,
                 language=language, incident_date=incident_date, k=k, keyword_fallback=keyword_fallback,
@@ -398,7 +442,9 @@ async def run_analysis(
                 and max(keyword_support(statements[f], hit.text) for f in (entry["facts"] or statements))
                 >= KEYWORD_MIN_SHARED_WORDS)
 
-    relevant = [e for e in ranked if e["score"] >= threshold or keyword_relevant(e)]
+    facts_language = query_language(case_query(facts))
+    relevant = [e for e in ranked
+                if passes_gate(e, threshold, facts_language, using_reranker) or keyword_relevant(e)]
     provisions = select_provisions(relevant, facts)
     logger.info("analysis.retrieval", extra={
         "event": "analysis.retrieval", "facts": len(facts), "threshold": round(threshold, 3),

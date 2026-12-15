@@ -110,3 +110,67 @@ def test_english_sections_cannot_crowd_a_bangla_only_act_out_of_the_prompt():
     assert chosen[-1].chunk_id == GAS_ID
     only_english = select_provisions(english, GAS_FACTS)  # nothing Bangla to reserve for: unchanged
     assert [p.chunk_id for p in only_english] == [e["hit"].chunk_id for e in english[:8]]
+
+
+def run_by_language(rows, search, rewriter=None):
+    """_retrieve with a fake hybrid_search that honours the `language` restriction."""
+    import app.case_analysis.service as svc
+
+    async def fake(session, *, query, k, language=None, **kwargs):
+        return SearchResult(search(query, language)[:k], [], "mock", "m", 1)
+
+    original = (svc.hybrid_search, retrieval.hybrid_search)
+    svc.hybrid_search = retrieval.hybrid_search = fake
+    try:
+        ranked, _ = asyncio.run(svc._retrieve(None, rows, None, None, None, None, rewriter=rewriter))
+    finally:
+        svc.hybrid_search, retrieval.hybrid_search = original
+    return ranked
+
+
+def english_facts_search(query, language):
+    english = [hit(uuid4(), f"SAMPLE_DATA_NOT_REAL_LAW English Act {i}", str(i), f"Rule {i} about the pipeline.", 0.86)
+               for i in range(10)]
+    gas = hit(GAS_ID, GAS_ACT, "১৭", GAS_TEXT, 0.811)  # an English query scores the Bangla Gas Act this low
+    return [h for h in [*english, gas] if language in (None, h.language)]
+
+
+def test_english_gas_facts_reach_the_bangla_only_gas_act_without_any_rewrite():
+    from app.case_analysis import service as svc
+
+    ranked = run_by_language(GAS_FACTS, english_facts_search)  # no rewriter: the LLM is down or rate limited
+    assert GAS_ACT in [e["hit"].act_title for e in ranked[:5]]
+    entry = next(e for e in ranked if e["hit"].act_title == GAS_ACT)
+    assert entry["score"] < GATE and svc.passes_gate(entry, GATE, "en", using_reranker=False)  # cross-language gate
+    assert not svc.passes_gate(entry, GATE, "bn", using_reranker=False)  # same language: the normal gate
+    assert not svc.passes_gate(entry, GATE, "en", using_reranker=True)  # cross-encoder scores: no margin
+    prompt = build_user_prompt(GAS_FACTS, select_provisions(
+        [e for e in ranked if svc.passes_gate(e, GATE, "en", False)], GAS_FACTS))
+    assert f'act="{GAS_ACT}" section="১৭"' in prompt
+
+
+def test_the_other_language_search_uses_the_llm_rendering_when_there_is_one():
+    seen = []
+
+    def search(query, language):
+        seen.append((language, bool(BANGLA.search(query))))
+        return english_facts_search(query, language)
+
+    run_by_language(GAS_FACTS, search, QueryRewriter(Rewriting("অবৈধ গ্যাস সংযোগ")))
+    assert (None, False) in seen and ("bn", True) in seen and ("bn", False) not in seen  # Bangla text, bn statutes
+
+
+def test_bangla_facts_reach_an_english_only_act_and_a_language_filter_adds_no_extra_search():
+    bangla_facts = [FactInput(uuid4(), text, "event", "document_says", "undisputed")  # real facts carry no label
+                    for text in ("অভিযুক্ত অবৈধ গ্যাস সংযোগ দিয়েছে এবং মিটার বাইপাস করেছে।", "পাইপলাইন থেকে গ্যাস ব্যবহার করা হয়েছে।")]
+    english_act = hit(uuid4(), "SAMPLE_DATA_NOT_REAL_LAW English Act", "5", "Rule about gas.", 0.80)
+    calls = []
+
+    def search(query, language):
+        calls.append(language)
+        return [h for h in [english_act] if language in (None, h.language)]
+
+    ranked = run_by_language(bangla_facts, search)
+    assert ranked and ranked[0]["hit"].language == "en" and "en" in calls
+    import app.case_analysis.service as svc
+    assert svc.query_language("অবৈধ গ্যাস") == "bn" and svc.query_language("illegal gas 123") == "en"
