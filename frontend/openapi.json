@@ -3944,7 +3944,7 @@
      "clients"
     ],
     "summary": "List clients",
-    "description": "Lists client profiles in the lawyer's active organizations.",
+    "description": "Lists client profiles in the lawyer's active organizations with the count of non-archived cases assigned to each client and accessible to the lawyer.",
     "operationId": "list_clients_endpoint_api_v1_clients_get",
     "responses": {
      "200": {
@@ -3953,7 +3953,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/ClientResponse"
+          "$ref": "#/components/schemas/ClientSummaryResponse"
          },
          "type": "array",
          "title": "Response List Clients Endpoint Api V1 Clients Get"
@@ -5261,6 +5261,394 @@
          ],
          "title": "Problem",
          "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "properties": {
+          "type": {
+           "default": "about:blank",
+           "title": "Type",
+           "type": "string"
+          },
+          "title": {
+           "title": "Title",
+           "type": "string"
+          },
+          "status": {
+           "title": "Status",
+           "type": "integer"
+          },
+          "detail": {
+           "title": "Detail",
+           "type": "string"
+          },
+          "instance": {
+           "title": "Instance",
+           "type": "string"
+          },
+          "request_id": {
+           "title": "Request Id",
+           "type": "string"
+          },
+          "code": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Code"
+          },
+          "params": {
+           "anyOf": [
+            {
+             "additionalProperties": {
+              "type": "string"
+             },
+             "type": "object"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Params"
+          }
+         },
+         "required": [
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "request_id"
+         ],
+         "title": "Problem",
+         "type": "object"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "properties": {
+          "type": {
+           "default": "about:blank",
+           "title": "Type",
+           "type": "string"
+          },
+          "title": {
+           "title": "Title",
+           "type": "string"
+          },
+          "status": {
+           "title": "Status",
+           "type": "integer"
+          },
+          "detail": {
+           "title": "Detail",
+           "type": "string"
+          },
+          "instance": {
+           "title": "Instance",
+           "type": "string"
+          },
+          "request_id": {
+           "title": "Request Id",
+           "type": "string"
+          },
+          "code": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Code"
+          },
+          "params": {
+           "anyOf": [
+            {
+             "additionalProperties": {
+              "type": "string"
+             },
+             "type": "object"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Params"
+          }
+         },
+         "required": [
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "request_id"
+         ],
+         "title": "Problem",
+         "type": "object"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "properties": {
+          "type": {
+           "default": "about:blank",
+           "title": "Type",
+           "type": "string"
+          },
+          "title": {
+           "title": "Title",
+           "type": "string"
+          },
+          "status": {
+           "title": "Status",
+           "type": "integer"
+          },
+          "detail": {
+           "title": "Detail",
+           "type": "string"
+          },
+          "instance": {
+           "title": "Instance",
+           "type": "string"
+          },
+          "request_id": {
+           "title": "Request Id",
+           "type": "string"
+          },
+          "code": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Code"
+          },
+          "params": {
+           "anyOf": [
+            {
+             "additionalProperties": {
+              "type": "string"
+             },
+             "type": "object"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Params"
+          }
+         },
+         "required": [
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "request_id"
+         ],
+         "title": "Problem",
+         "type": "object"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "properties": {
+          "type": {
+           "default": "about:blank",
+           "title": "Type",
+           "type": "string"
+          },
+          "title": {
+           "title": "Title",
+           "type": "string"
+          },
+          "status": {
+           "title": "Status",
+           "type": "integer"
+          },
+          "detail": {
+           "title": "Detail",
+           "type": "string"
+          },
+          "instance": {
+           "title": "Instance",
+           "type": "string"
+          },
+          "request_id": {
+           "title": "Request Id",
+           "type": "string"
+          },
+          "code": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Code"
+          },
+          "params": {
+           "anyOf": [
+            {
+             "additionalProperties": {
+              "type": "string"
+             },
+             "type": "object"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Params"
+          }
+         },
+         "required": [
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "request_id"
+         ],
+         "title": "Problem",
+         "type": "object"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Service Unavailable",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "properties": {
+          "type": {
+           "default": "about:blank",
+           "title": "Type",
+           "type": "string"
+          },
+          "title": {
+           "title": "Title",
+           "type": "string"
+          },
+          "status": {
+           "title": "Status",
+           "type": "integer"
+          },
+          "detail": {
+           "title": "Detail",
+           "type": "string"
+          },
+          "instance": {
+           "title": "Instance",
+           "type": "string"
+          },
+          "request_id": {
+           "title": "Request Id",
+           "type": "string"
+          },
+          "code": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Code"
+          },
+          "params": {
+           "anyOf": [
+            {
+             "additionalProperties": {
+              "type": "string"
+             },
+             "type": "object"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "title": "Params"
+          }
+         },
+         "required": [
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "request_id"
+         ],
+         "title": "Problem",
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "clients"
+    ],
+    "summary": "List cases for a client",
+    "description": "Lists non-archived cases linked to this client that the authenticated lawyer can access. The client profile must belong to one of the lawyer's active organizations.",
+    "operationId": "list_client_cases_endpoint_api_v1_clients__client_id__cases_get",
+    "parameters": [
+     {
+      "name": "client_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "description": "Client profile ID",
+       "title": "Client Id"
+      },
+      "description": "Client profile ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CaseListResponse"
+         },
+         "title": "Response List Client Cases Endpoint Api V1 Clients  Client Id  Cases Get"
         }
        }
       }
@@ -49380,6 +49768,93 @@
      "created_at"
     ],
     "title": "ClientSummaryOut"
+   },
+   "ClientSummaryResponse": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "client_id": {
+      "type": "string",
+      "title": "Client Id",
+      "description": "Sequential display identifier. It is not an authorization credential."
+     },
+     "organization_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Organization Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "email"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "has_account": {
+      "type": "boolean",
+      "title": "Has Account",
+      "description": "True when the client has a portal login."
+     },
+     "case_count": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Case Count",
+      "description": "Number of non-archived cases assigned to this client and accessible to the lawyer."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "client_id",
+     "organization_id",
+     "display_name",
+     "email",
+     "phone",
+     "address",
+     "created_at",
+     "has_account",
+     "case_count"
+    ],
+    "title": "ClientSummaryResponse"
    },
    "ClientTaskCreate": {
     "properties": {

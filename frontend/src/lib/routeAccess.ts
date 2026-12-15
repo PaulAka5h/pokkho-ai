@@ -15,11 +15,17 @@ const PUBLIC_PATHS = new Set([
   "/lawyer/login",
   "/lawyer/signup",
   "/lawyer/forgot-password",
+  "/lawyer/reset-password",
   "/client/login",
   "/client/accept",
   "/admin/login",
 ]);
 const SET_PASSWORD = "/client/set-password";
+
+export function isPublicPath(rawPathname: string): boolean {
+  const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, "") : rawPathname;
+  return pathname !== "/" && PUBLIC_PATHS.has(pathname);
+}
 
 export function portalOf(pathname: string): PortalRole | null {
   if (pathname === "/lawyer" || pathname.startsWith("/lawyer/")) return "lawyer";

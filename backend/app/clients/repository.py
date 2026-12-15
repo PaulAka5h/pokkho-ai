@@ -4,7 +4,12 @@ from sqlalchemy import text
 from sqlalchemy.engine.row import RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.clients.schemas import ClientCreate, ClientPatch, ClientResponse
+from app.clients.schemas import (
+    ClientCreate,
+    ClientPatch,
+    ClientResponse,
+    ClientSummaryResponse,
+)
 from app.tenancy import resolve_actor_organization
 
 _CLIENT_FIELDS = """
@@ -18,12 +23,31 @@ async def list_clients(
     session: AsyncSession,
     *,
     acting_user_id: UUID,
-) -> list[ClientResponse]:
+) -> list[ClientSummaryResponse]:
     result = await session.execute(
         text(
             f"""
-            SELECT {_CLIENT_FIELDS}
+            SELECT {_CLIENT_FIELDS}, assigned_cases.case_count
             FROM public.client_profiles AS cp
+            LEFT JOIN LATERAL (
+              SELECT count(*)::integer AS case_count
+              FROM public.cases AS c
+              WHERE c.organization_id = cp.organization_id
+                AND c.archived_at IS NULL
+                AND EXISTS (
+                  SELECT 1 FROM public.case_members AS client_member
+                  WHERE client_member.case_id = c.id
+                    AND client_member.organization_id = c.organization_id
+                    AND client_member.client_profile_id = cp.id
+                    AND client_member.role = 'client'
+                    AND client_member.status != 'revoked')
+                AND EXISTS (
+                  SELECT 1 FROM public.case_members AS lawyer_member
+                  WHERE lawyer_member.case_id = c.id
+                    AND lawyer_member.organization_id = c.organization_id
+                    AND lawyer_member.user_id = :acting_user_id
+                    AND lawyer_member.status = 'active')
+            ) AS assigned_cases ON true
             WHERE EXISTS (
               SELECT 1 FROM public.organization_members AS om
               WHERE om.organization_id = cp.organization_id
@@ -36,7 +60,7 @@ async def list_clients(
         {"acting_user_id": acting_user_id},
     )
     return [
-        ClientResponse.model_validate(dict(row))
+        ClientSummaryResponse.model_validate(dict(row))
         for row in result.mappings().all()
     ]
 

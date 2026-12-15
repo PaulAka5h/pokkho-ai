@@ -13,12 +13,12 @@ The platform provides separate lawyer and client dashboards. Clients see only up
 
 - [Features](#features)
 - [Tech stack](#tech-stack)
-- [Screenshots](#screenshots)
+- [Screenshots](#Screenshots)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
 - [Usage](#usage)
 - [Deployment](#deployment)
-- [Contributing](#contributing)
+- [Contributing](#contributors)
 - [License](#license)
 - [Author](#author)
 
@@ -56,10 +56,28 @@ The platform provides separate lawyer and client dashboards. Clients see only up
 | Data scraper | Python, Requests, BeautifulSoup4, lxml, tqdm |
 | Tests | Pytest, Testcontainers, Node.js test runner |
 
-## Screenshots
+<a id="Screenshots"></a>
+<h2 align="Left">Application Screenshots</h2>
 
-![PokkhoAI screenshot](DOCS/screenshot.png)
+<p align="center">
+  <img src="DOCS/screenshot1.png" width="48%">
+  <img src="DOCS/screenshot2.png" width="48%">
+</p>
 
+<p align="center">
+  <img src="DOCS/screenshot3.png" width="48%">
+  <img src="DOCS/screenshot4.png" width="48%">
+</p>
+
+<p align="center">
+  <img src="DOCS/screenshot5.png" width="48%">
+  <img src="DOCS/screenshot6.png" width="48%">
+</p>
+
+<p align="center">
+  <img src="DOCS/screenshot7.png" width="48%">
+  <img src="DOCS/screenshot8.png" width="48%">
+</p>
 
 ## Project structure
 

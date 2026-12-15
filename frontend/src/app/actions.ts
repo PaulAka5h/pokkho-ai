@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   clearSession,
-  getSession,
   isMockAuthEnabled,
   setMockSession,
   signInWithBackend,
@@ -18,7 +17,6 @@ import {
   SESSION_COOKIE,
   backendRequest,
 } from "@/lib/api/backendClient";
-import { loginFor } from "@/lib/routeAccess";
 
 export async function setLanguage(formData: FormData) {
   const language = formData.get("language") === "bn" ? "bn" : "en";
@@ -70,13 +68,11 @@ export async function clientLogin(
 }
 
 export async function signOut() {
-  const session = await getSession();
   await clearSession();
-  redirect(loginFor(session?.role));
+  redirect("/");
 }
 
 export async function signOutAll() {
-  const session = await getSession();
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
 
@@ -92,7 +88,7 @@ export async function signOutAll() {
   }
 
   await clearSession();
-  redirect(loginFor(session?.role));
+  redirect("/");
 }
 
 export type PasswordResetState = { message: "sent" | "error" } | null;
@@ -112,6 +108,34 @@ export async function requestPasswordReset(
     return { message: response.ok ? "sent" : "error" };
   } catch (error) {
     if (error instanceof BackendUnavailable) return { message: "error" };
+    throw error;
+  }
+}
+
+export type CompletePasswordResetState =
+  | { status: "success" | "invalid" | "mismatch" | "error" }
+  | null;
+
+export async function completePasswordReset(
+  _state: CompletePasswordResetState,
+  formData: FormData,
+): Promise<CompletePasswordResetState> {
+  const token = String(formData.get("token") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+  if (!token || token.length < 32) return { status: "invalid" };
+  if (password !== confirmPassword) return { status: "mismatch" };
+
+  try {
+    const response = await backendRequest("/api/v1/auth/password/reset", {
+      method: "POST",
+      json: { token, new_password: password },
+    });
+    if (response.ok) return { status: "success" };
+    if (response.status === 400) return { status: "invalid" };
+    return { status: "error" };
+  } catch (error) {
+    if (error instanceof BackendUnavailable) return { status: "error" };
     throw error;
   }
 }

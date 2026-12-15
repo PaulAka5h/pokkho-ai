@@ -84,6 +84,13 @@ class ClientResponse(BaseModel):
     has_account: bool = Field(description="True when the client has a portal login.")
 
 
+class ClientSummaryResponse(ClientResponse):
+    case_count: int = Field(
+        ge=0,
+        description="Number of non-archived cases assigned to this client and accessible to the lawyer.",
+    )
+
+
 class ClientCreatedResponse(ClientResponse):
     temporary_password: str | None = Field(
         description=(

@@ -424,6 +424,42 @@ def test_lawyer_links_existing_client_to_case(api_client) -> None:
     del lawyer_email
 
 
+def test_lawyer_client_case_list_is_scoped_to_client_and_lawyer(api_client) -> None:
+    _register_login(api_client)
+    linked_case = _create_case(api_client)
+    second_linked_case = _create_case(api_client)
+    unrelated_case = _create_case(api_client)
+    linked_client = _create_client(api_client, case_id=linked_case)
+    unlinked_client = _create_client(api_client)
+    linked = api_client.post(
+        f"/api/v1/clients/{linked_client['id']}/cases",
+        headers=ORIGIN,
+        json={"case_id": second_linked_case},
+    )
+    assert linked.status_code == 201, linked.text
+
+    response = api_client.get(f"/api/v1/clients/{linked_client['id']}/cases")
+    assert response.status_code == 200, response.text
+    assert {case["id"] for case in response.json()} == {linked_case, second_linked_case}
+    assert all(case["title"] == "SAMPLE_DATA_NOT_REAL_LAW Matter" for case in response.json())
+
+    unlinked = api_client.get(f"/api/v1/clients/{unlinked_client['id']}/cases")
+    assert unlinked.status_code == 200, unlinked.text
+    assert unlinked.json() == []
+    assert unrelated_case not in [case["id"] for case in response.json()]
+
+    clients = api_client.get("/api/v1/clients")
+    assert clients.status_code == 200, clients.text
+    case_counts = {client["id"]: client["case_count"] for client in clients.json()}
+    assert case_counts[linked_client["id"]] == 2
+    assert case_counts[unlinked_client["id"]] == 0
+
+    _register_login(api_client)
+    assert api_client.get(
+        f"/api/v1/clients/{linked_client['id']}/cases"
+    ).status_code == 404
+
+
 def test_link_client_rejects_other_lawyers_case_and_clients(api_client) -> None:
     _register_login(api_client)
     own_case = _create_case(api_client)

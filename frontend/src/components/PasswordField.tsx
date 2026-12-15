@@ -12,6 +12,8 @@ export function PasswordField({
   hideLabel,
   name = "password",
   autoComplete = "current-password",
+  minLength,
+  required = false,
   error,
   errorId,
 }: {
@@ -22,6 +24,8 @@ export function PasswordField({
   hideLabel: string;
   name?: string;
   autoComplete?: string;
+  minLength?: number;
+  required?: boolean;
   error?: string;
   errorId?: string;
 }) {
@@ -50,6 +54,8 @@ export function PasswordField({
         defaultValue={defaultValue}
         aria-label={ariaLabel}
         autoComplete={autoComplete}
+        minLength={minLength}
+        required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
       />

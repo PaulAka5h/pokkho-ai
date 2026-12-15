@@ -1,6 +1,6 @@
 # PokkhoAI Project Status
 
-Last updated: 2026-11-20
+Last updated: 2026-12-14
 
 The coding agent and the team update this file after every module. Be honest here. A feature is only "Done" when it is implemented, tested, and its authorization and isolation tests pass.
 
@@ -854,7 +854,6 @@ Migration `0044_priority_dashboard` (after `0043_client_summary_sections`; singl
   (ordering and reasons via the API, only own cases visible, another lawyer's cases/tasks hidden or 404, deadlines
   and overdue, task done/undo audit log, reassessment → tasks + draft deadline, digest once per day with only own
   cases).
-
 ## Tasks by case and task quality (2026-12-14, branch `fix/tasks-by-case`)
 
 Migration `0045_task_quality` (after `0044_priority_dashboard`; single Alembic head): optional

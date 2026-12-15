@@ -15,6 +15,8 @@ from app.auth.dependencies import (
 from app.auth.repository import write_audit_event
 from app.auth.schemas import CurrentUser
 from app.auth.security import generate_temporary_password, hash_password
+from app.cases.repository import list_cases
+from app.cases.schemas import CaseListResponse
 from app.clients.repository import (
     create_client,
     get_client,
@@ -31,6 +33,7 @@ from app.clients.schemas import (
     ClientPasswordResetResponse,
     ClientPatch,
     ClientResponse,
+    ClientSummaryResponse,
 )
 from app.errors import problem_responses
 
@@ -44,14 +47,17 @@ router = APIRouter(
 @router.get(
     "",
     summary="List clients",
-    description="Lists client profiles in the lawyer's active organizations.",
-    response_model=list[ClientResponse],
+    description=(
+        "Lists client profiles in the lawyer's active organizations with the count "
+        "of non-archived cases assigned to each client and accessible to the lawyer."
+    ),
+    response_model=list[ClientSummaryResponse],
     responses=problem_responses(401, 403, 503),
 )
 async def list_clients_endpoint(
     user: LawyerDep,
     session: UserSessionDep,
-) -> list[ClientResponse]:
+) -> list[ClientSummaryResponse]:
     return await list_clients(session, acting_user_id=user.id)
 
 
@@ -293,6 +299,35 @@ async def link_client_case_endpoint(
     )
     return ClientCaseLinkResponse(
         client_id=client_id, case_id=payload.case_id, case_member_id=member_id
+    )
+
+
+@router.get(
+    "/{client_id}/cases",
+    summary="List cases for a client",
+    description=(
+        "Lists non-archived cases linked to this client that the authenticated "
+        "lawyer can access. The client profile must belong to one of the lawyer's "
+        "active organizations."
+    ),
+    response_model=list[CaseListResponse],
+    responses=problem_responses(401, 403, 404, 422, 503),
+)
+async def list_client_cases_endpoint(
+    client_id: Annotated[UUID, Path(description="Client profile ID")],
+    user: LawyerDep,
+    session: UserSessionDep,
+) -> list[CaseListResponse]:
+    client = await get_client(session, acting_user_id=user.id, client_id=client_id)
+    if client is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Client profile was not found.",
+        )
+    return await list_cases(
+        session,
+        acting_user_id=user.id,
+        client_profile_id=client.id,
     )
 
 

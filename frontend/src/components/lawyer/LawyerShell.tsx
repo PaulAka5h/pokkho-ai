@@ -78,7 +78,7 @@ export function LawyerShell({
     <div className={`app-shell language-${language}`} lang={language}>
       <aside className="sidebar">
         <div className="sidebar-head">
-          <Logo language={language} />
+          <Logo language={language} href="/lawyer/dashboard" />
         </div>
         <div className="side-section-label">{copy.nav.workspace}</div>
         <nav aria-label={copy.nav.workspace}>
@@ -113,7 +113,7 @@ export function LawyerShell({
       <div className="workspace">
         <header className="topbar">
           <div className="mobile-topbar-logo">
-            <Logo language={language} />
+            <Logo language={language} href="/lawyer/dashboard" />
           </div>
           <div className="topbar-right">
             <LanguageToggle language={language} compact />

@@ -304,7 +304,7 @@ After a hearing update the engine compares the new facts with the previous analy
 ## 10. Notifications and tasks
 
 - In-app notifications stored in `notifications`, delivered through polling or server-sent events.
-- Email delivery is an integration boundary (provider to be chosen). Do not put case details in email bodies; use a generic message with a sign-in link.
+- Resend delivers lawyer password-reset email only; it receives the recipient email and single-use reset link, never case details. Other email notifications remain unconfigured pending provider review.
 - Client tasks are created by the lawyer and visible to the client only when marked client-visible.
 
 ## 11. Audit logging

@@ -2,7 +2,7 @@
 
 This file is the single list of external services that may receive project data. The LLM gateway reads the approved list from configuration (`LLM_APPROVED_PROVIDERS`) and refuses to send case content to anything not on it.
 
-Last updated: 2026-11-23
+Last updated: 2026-12-14
 
 ## Current state
 

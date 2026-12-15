@@ -21,7 +21,7 @@ export function ClientShell({
   return (
     <div className={`client-shell language-${language}`} lang={language}>
       <header className="topbar">
-        <Logo language={language} />
+        <Logo language={language} href="/client/dashboard" />
         <div className="topbar-right">
           <LanguageToggle language={language} compact />
           <div className="user-meta">

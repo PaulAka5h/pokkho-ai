@@ -65,6 +65,12 @@ export function LandingPage({ language }: { language: Language }) {
           </div>
         </section>
       </div>
+      <footer className="landing-footer">
+        <p>
+          Prototype by Team Alu.exe. International AI Builders Congress 2026.{" "}
+          <a href="https://pokkhoai.vercel.app/docs">Documentation for judges</a>.
+        </p>
+      </footer>
     </main>
   );
 }

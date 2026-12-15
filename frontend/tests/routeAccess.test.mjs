@@ -26,7 +26,7 @@ test("each portal opens for its own role", () => {
 test("no session goes to that portal's login; login pages stay public", () => {
   assert.deepEqual(routeDecision("/lawyer/settings", null), { action: "redirect", to: "/lawyer/login" });
   assert.deepEqual(routeDecision("/client/summaries/x/pdf", null), { action: "redirect", to: "/client/login" });
-  for (const path of ["/lawyer/login", "/lawyer/signup", "/lawyer/forgot-password", "/client/login", "/client/accept"]) {
+  for (const path of ["/lawyer/login", "/lawyer/signup", "/lawyer/forgot-password", "/lawyer/reset-password", "/client/login", "/client/accept"]) {
     assert.deepEqual(routeDecision(path, null), { action: "next" }, path);
     assert.deepEqual(routeDecision(path, path.startsWith("/lawyer") ? client : lawyer), { action: "next" }, path);
   }

@@ -2099,6 +2099,7 @@ dependencies = [
     { name = "cryptography" },
     { name = "fastapi", extra = ["standard"] },
     { name = "google-genai" },
+    { name = "httpx" },
     { name = "minio" },
     { name = "numpy" },
     { name = "onnxruntime" },
@@ -2122,7 +2123,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "psycopg2-binary" },
     { name = "pytest" },
     { name = "testcontainers" },
@@ -2140,6 +2140,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=46,<47" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.115,<1" },
     { name = "google-genai", specifier = ">=3.5.0" },
+    { name = "httpx", specifier = ">=0.28,<1" },
     { name = "minio", specifier = ">=7.2" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "onnxruntime", specifier = ">=1.32" },
@@ -2163,7 +2164,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx", specifier = ">=0.28,<1" },
     { name = "psycopg2-binary", specifier = ">=2.9" },
     { name = "pytest", specifier = ">=9.2.0,<10" },
     { name = "testcontainers", extras = ["postgres"], specifier = ">=4.15.0" },

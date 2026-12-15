@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
+        // CSS Modules must keep Turbopack's built-in css-module handling,
+        // otherwise the class map comes back empty and styles never reach the elements.
+        condition: { not: { path: /\.module\.css$/ } },
       },
     },
   },

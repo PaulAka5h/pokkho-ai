@@ -293,7 +293,7 @@ export interface paths {
         };
         /**
          * List clients
-         * @description Lists client profiles in the lawyer's active organizations.
+         * @description Lists client profiles in the lawyer's active organizations with the count of non-archived cases assigned to each client and accessible to the lawyer.
          */
         get: operations["list_clients_endpoint_api_v1_clients_get"];
         put?: never;
@@ -335,7 +335,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List cases for a client
+         * @description Lists non-archived cases linked to this client that the authenticated lawyer can access. The client profile must belong to one of the lawyer's active organizations.
+         */
+        get: operations["list_client_cases_endpoint_api_v1_clients__client_id__cases_get"];
         put?: never;
         /**
          * Link an existing client to a case
@@ -3521,6 +3525,47 @@ export interface components {
              * @description Why it is outdated; re-run analysis and strategy, then regenerate
              */
             outdated_reasons?: ("facts_changed" | "documents_changed" | "hearing_changed" | "analysis_newer" | "strategy_newer")[];
+        };
+        /** ClientSummaryResponse */
+        ClientSummaryResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Client Id
+             * @description Sequential display identifier. It is not an authorization credential.
+             */
+            client_id: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Address */
+            address: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Has Account
+             * @description True when the client has a portal login.
+             */
+            has_account: boolean;
+            /**
+             * Case Count
+             * @description Number of non-archived cases assigned to this client and accessible to the lawyer.
+             */
+            case_count: number;
         };
         /** ClientTaskCreate */
         ClientTaskCreate: {
@@ -8701,7 +8746,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ClientResponse"][];
+                    "application/json": components["schemas"]["ClientSummaryResponse"][];
                 };
             };
             /** @description Unauthorized */
@@ -9156,6 +9201,184 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Request Id */
+                        request_id: string;
+                        /** Code */
+                        code?: string | null;
+                        /** Params */
+                        params?: {
+                            [key: string]: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Request Id */
+                        request_id: string;
+                        /** Code */
+                        code?: string | null;
+                        /** Params */
+                        params?: {
+                            [key: string]: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Request Id */
+                        request_id: string;
+                        /** Code */
+                        code?: string | null;
+                        /** Params */
+                        params?: {
+                            [key: string]: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    list_client_cases_endpoint_api_v1_clients__client_id__cases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Client profile ID */
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseListResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Request Id */
+                        request_id: string;
+                        /** Code */
+                        code?: string | null;
+                        /** Params */
+                        params?: {
+                            [key: string]: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Request Id */
+                        request_id: string;
+                        /** Code */
+                        code?: string | null;
+                        /** Params */
+                        params?: {
+                            [key: string]: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

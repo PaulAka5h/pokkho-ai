@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   cancelExtractionAction,
   confirmVerifiedFactsAction,
@@ -18,6 +18,11 @@ import type {
   FactsByDocument,
   FactReview,
 } from "@/lib/api/lawyerTypes";
+import {
+  factsDocumentFilter,
+  MANUAL_FACT_FILTER,
+  withFactsDocumentFilter,
+} from "@/lib/factsDocumentFilter";
 import { format, numberFor, type Language } from "@/lib/i18n";
 
 type StatusFilter = "active" | "all" | FactReview;
@@ -30,7 +35,7 @@ const CATEGORIES: FactCategory[] = [
   "relief_sought",
   "other",
 ];
-const MANUAL = "__manual__";
+const MANUAL = MANUAL_FACT_FILTER;
 
 function dateLabel(value: string, language: Language) {
   return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-GB", {
@@ -244,6 +249,7 @@ export function FactsByDocumentView({
 }) {
   const t = copy.byDocument;
   const router = useRouter();
+  const searchParams = useSearchParams();
   const anyRunning = groups.documents.some(
     (group) =>
       group.extraction.state === "running" ||
@@ -255,7 +261,6 @@ export function FactsByDocumentView({
     const timer = setInterval(() => router.refresh(), 4000); // the worker commits every part as it goes
     return () => clearInterval(timer);
   }, [anyRunning, router]);
-  const [documentFilter, setDocumentFilter] = useState<string>("all");
   const [status, setStatus] = useState<StatusFilter>("active");
   const [category, setCategory] = useState<FactCategory | "all">("all");
 
@@ -263,6 +268,12 @@ export function FactsByDocumentView({
     () => new Map(groups.documents.map((group) => [group.document.id, group.document.title || group.document.filename])),
     [groups.documents],
   );
+  const documentFilter = factsDocumentFilter(searchParams.toString(), [...names.keys()]);
+  const setDocumentFilter = (selected: string) => {
+    const url = new URL(window.location.href);
+    url.search = withFactsDocumentFilter(url.search, selected);
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+  };
   const documentName = (id: string | null) => (id ? (names.get(id) ?? null) : null);
 
   const matches = (fact: CaseFact) =>

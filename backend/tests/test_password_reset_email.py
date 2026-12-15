@@ -94,8 +94,8 @@ def test_forgot_password_only_queues_for_active_lawyers(monkeypatch) -> None:
                 "user_id": uuid4(), "user_role": "lawyer", "user_status": "active"
             },
         }
-        sent_to = []
-        email_limits = []
+        sent_to: list[str] = []
+        email_limits: list[object] = []
 
         async def find_user(_session_factory, email):
             return users.get(email)

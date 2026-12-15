@@ -44,7 +44,24 @@ async def list_cases(
     *,
     acting_user_id: UUID,
     include_archived: bool = False,
+    client_profile_id: UUID | None = None,
 ) -> list[CaseListResponse]:
+    client_filter = ""
+    params: dict[str, object] = {
+        "acting_user_id": acting_user_id,
+        "include_archived": include_archived,
+    }
+    if client_profile_id is not None:
+        client_filter = """
+              AND EXISTS (
+                SELECT 1 FROM public.case_members AS client_member
+                WHERE client_member.case_id = c.id
+                  AND client_member.client_profile_id = :client_profile_id
+                  AND client_member.role = 'client'
+                  AND client_member.status != 'revoked')
+        """
+        params["client_profile_id"] = client_profile_id
+
     result = await session.execute(
         text(
             f"""
@@ -71,10 +88,11 @@ async def list_cases(
                 AND cm.user_id = :acting_user_id
                 AND cm.status = 'active')
               AND (:include_archived OR c.archived_at IS NULL)
+              {client_filter}
             ORDER BY c.updated_at DESC, c.id
             """
         ),
-        {"acting_user_id": acting_user_id, "include_archived": include_archived},
+        params,
     )
     return [
         CaseListResponse.model_validate(dict(row))

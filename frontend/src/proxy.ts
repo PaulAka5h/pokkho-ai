@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { routeDecision, type Viewer } from "@/lib/routeAccess";
+import { isPublicPath, routeDecision, type Viewer } from "@/lib/routeAccess";
 
 /*
  * Server-side portal guard: /lawyer/* needs a lawyer session, /client/* a
@@ -49,6 +49,7 @@ async function resolveViewer(token: string | undefined): Promise<Resolved> {
 }
 
 export async function proxy(request: NextRequest) {
+  if (isPublicPath(request.nextUrl.pathname)) return NextResponse.next();
   const viewer = await resolveViewer(request.cookies.get(SESSION_COOKIE)?.value);
   if (viewer === "unknown") return NextResponse.next();
   const decision = routeDecision(request.nextUrl.pathname, viewer);
