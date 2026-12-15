@@ -10,6 +10,9 @@ Steps, in order (the first that succeeds wins):
                ZWJ/ZWNJ ignored, case ignored (English). A hyphen at a line end
                ("dis-\nhonoured") is tried as written, joined with its hyphen
                ("উপ-ধারা") and joined without it ("dishonoured").
+   Editorial markers of the published Acts are ignored in one more normalized pass (the
+               span returned is still the source text): a footnote number alone on a line
+               ("5"), "[* * *]" for a repealed passage, and the amendment brackets [ ].
 3. fuzzy:      a word-aligned window of the normalized chunk with
                difflib ratio >= FUZZY_MIN_RATIO; only for quotes of at least
                FUZZY_MIN_CHARS characters and FUZZY_MIN_WORDS words.
@@ -70,15 +73,18 @@ HyphenMode = str  # "as_is" | "keep" (drop the line break) | "join" (drop hyphen
 HYPHEN_MODES: tuple[HyphenMode, ...] = ("as_is", "keep", "join")
 
 
-def _normalize(value: str, hyphens: HyphenMode = "as_is") -> tuple[str, list[int]]:
-    """Normalized text plus, for each normalized char, the index of its source char."""
+def _normalize(value: str, hyphens: HyphenMode = "as_is", markers: bool = False) -> tuple[str, list[int]]:
+    """Normalized text plus, for each normalized char, the index of its source char.
+
+    markers=True also skips the editorial markers (footnote-number lines, "[* * *]", brackets)."""
     out: list[str] = []
     index: list[int] = []
+    skipped = _marker_positions(value) if markers else set()
     i = 0
     while i < len(value):
         ch = value[i]
         i += 1
-        if ch in _DROP:
+        if ch in _DROP or (i - 1) in skipped:
             continue
         ch = _MAP.get(ch, ch).lower()
         if ch == "-" and hyphens != "as_is":
@@ -116,6 +122,11 @@ def _span(text: str, index: list[int], start: int, end: int) -> tuple[int, int]:
 
 
 _WORDS = re.compile(r"\S+")
+_MARKERS = re.compile(r"(?m)^[ \t]*\d{1,3}[ \t]*$|\[\s*\*\s*\*\s*\*\s*\]|[\[\]]")
+
+
+def _marker_positions(value: str) -> set[int]:
+    return {i for m in _MARKERS.finditer(value) for i in range(m.start(), m.end())}
 
 
 def _fuzzy(norm_text: str, norm_quote: str, lo: int, hi: int) -> tuple[float, int, int] | None:
@@ -170,6 +181,12 @@ def locate_normalized(quote: str, text: str) -> Located | None:
         if at >= 0:
             s, e = _span(text, index, at, at + len(norm_quote))
             return Located(text[s:e], s, e, "normalized")
+    norm_text, index = _normalize(text, markers=True)
+    norm_quote, _ = _normalize(needle, markers=True)
+    at = norm_text.find(norm_quote) if norm_quote else -1
+    if at >= 0:
+        s, e = _span(text, index, at, at + len(norm_quote))
+        return Located(text[s:e], s, e, "normalized")
     return None
 
 

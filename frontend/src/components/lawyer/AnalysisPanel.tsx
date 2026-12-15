@@ -218,14 +218,21 @@ export function AnalysisPanel({
               title={copy.missingInfo}
               items={analysis.missingInformation}
             />
-            <PrecedentList
-              precedents={analysis.precedents}
-              searched={analysis.precedentsSearched}
-              language={language}
-            />
-            <p className="mt-2 text-[9px] text-[color:var(--color-muted)]">
-              {analysis.precedentNote}
-            </p>
+            {/* No precedent text at all when there is no finding to attach a precedent to. */}
+            {analysis.findings.length > 0 ? (
+              <>
+                <PrecedentList
+                  precedents={analysis.precedents}
+                  searched={analysis.precedentsSearched}
+                  language={language}
+                />
+                {analysis.precedentNote ? (
+                  <p className="mt-2 text-[9px] text-[color:var(--color-muted)]">
+                    {analysis.precedentNote}
+                  </p>
+                ) : null}
+              </>
+            ) : null}
           </>
         ) : (
           <p className="mt-4 text-[10px] text-[color:var(--color-muted)]">
