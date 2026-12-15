@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { removeProfilePhoto, uploadProfilePhoto } from "@/lib/api/lawyerProfile";
 import { redirect } from "next/navigation";
 import {
@@ -299,10 +299,20 @@ const FACT_CATEGORIES: FactCategory[] = [
 ];
 const MAX_DETAIL = 240;
 
+/**
+ * Drop every cached render of the matter page (server and client router), so the
+ * redirect after a save/confirm shows the new fact version, not the old draft.
+ */
+function revalidateMatterPage(path: string) {
+  revalidatePath(path);
+  revalidatePath("/lawyer/matters/[caseId]", "page");
+  refresh();
+}
+
 /** Back to the matter, on the given tab, with the outcome in the query string. */
 function finish(caseId: string, tab: string, result: ActionResult): never {
   const path = `/lawyer/matters/${encodeURIComponent(caseId)}`;
-  revalidatePath(path);
+  revalidateMatterPage(path);
   const query = new URLSearchParams({ tab, ai: result.status });
   if (result.status === "error") query.set("detail", result.message.slice(0, MAX_DETAIL));
   if (result.status === "ok" && result.detail) query.set("detail", result.detail.slice(0, MAX_DETAIL));
@@ -334,7 +344,7 @@ export async function confirmFactAction(formData: FormData) {
   if (result.status === "error" && result.message.startsWith(QUOTE_NOT_FOUND)) {
     // A clear message and the Edit fact form for this fact, not a generic failure.
     const path = `/lawyer/matters/${encodeURIComponent(caseId)}`;
-    revalidatePath(path);
+    revalidateMatterPage(path);
     const query = new URLSearchParams({ tab: "facts", ai: "quote_not_found", detail: factId });
     redirect(`${path}?${query.toString()}#fact-${encodeURIComponent(factId)}`);
   }

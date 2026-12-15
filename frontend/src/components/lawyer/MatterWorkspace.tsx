@@ -88,6 +88,13 @@ export function MatterWorkspace({
   const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  // An action (fact save/confirm/reject, ...) just redirected here with its outcome:
+  // fetch the page once more so a reused client-cache render can never show the old data.
+  const noticeKey = notice ? `${notice.status}:${notice.detail}` : null;
+  useEffect(() => {
+    if (noticeKey) router.refresh();
+  }, [noticeKey, router]);
+
   useEffect(() => {
     const pending = timers.current;
     // Documents still being read when the page loads: poll them for progress.
