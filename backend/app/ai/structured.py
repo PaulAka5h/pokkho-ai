@@ -39,7 +39,7 @@ from typing import Generic, TypeVar
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from app.ai.llm import AllProvidersFailed, LLMChain, StructuredLLM, failure_reason, strict_json_schema
+from app.ai.llm import AllProvidersFailed, BadCompletion, LLMChain, StructuredLLM, failure_reason, strict_json_schema
 from app.ai.usage import metered_call
 
 T = TypeVar("T", bound=BaseModel)
@@ -70,6 +70,7 @@ class Generated(Generic[T]):
     model: str | None
     attempts: int
     warnings: list[str] = field(default_factory=list)
+    accepted: bool = True  # False: valid but rejected by `accept` at every provider; this is the first of them
     cache_hit: bool = False  # answered from llm_result_cache (app.ai.gateway); no model was called
 
 
@@ -97,7 +98,7 @@ def _bounded(llm: StructuredLLM, timeout: float) -> StructuredLLM:
 
 
 def _error_reason(error: Exception) -> str:
-    if isinstance(error, httpx.HTTPError):
+    if isinstance(error, (httpx.HTTPError, BadCompletion)):
         return failure_reason(error)
     if isinstance(error, ValidationError) and any(e["type"] != "json_invalid" for e in error.errors()):
         return "schema_validation"
@@ -202,10 +203,13 @@ async def generate_structured(
     user: str,
     budget_seconds: float = DEFAULT_CALL_BUDGET_SECONDS,
     provider_timeout: float = PROVIDER_TIMEOUT_SECONDS,
+    accept: Callable[[T], bool] | None = None,
 ) -> Generated[T]:
     """The first provider whose answer validates; AllProvidersFailed when none does.
 
     `provider_timeout` caps one attempt, so a provider that hangs cannot use the whole budget.
+    `accept` rejects a valid but implausible answer (e.g. no findings although provisions were retrieved):
+    the next provider is tried, and if none is accepted the first valid answer is returned (accepted=False).
     """
     state = _Run(started=_clock())
     if isinstance(llm, LLMChain):
@@ -219,10 +223,18 @@ async def generate_structured(
         "event": "llm.started", "schema": model_cls.__name__, "providers": ",".join(c.provider for c in pool),
         "budget_s": round(budget_seconds, 1), "time_left_s": round(deadline - state.started, 1),
         "request_time_left_s": round(request - state.started, 1) if request is not None else None})
+    held: tuple[StructuredLLM, T] | None = None  # first valid answer that `accept` refused
     for index, candidate in enumerate(pool):
         reserve = NEXT_PROVIDER_RESERVE_SECONDS if index < len(pool) - 1 else 0.0
         value = await _try(candidate, model_cls, system, user, schema, deadline, state, provider_timeout, reserve)
-        if value is not None:
+        if value is not None and accept is not None and not accept(value):
+            held = held or (candidate, value)
+            state.reasons.append(f"{candidate.provider}:rejected_result")
+            state.warnings.append(f"result_rejected@{candidate.provider}/{candidate.model}")
+            logger.warning("llm.result_rejected", extra={"event": "llm.result_rejected", "provider": candidate.provider,
+                                                          "model": candidate.model, "schema": model_cls.__name__})
+            value = None
+        elif value is not None:
             logger.info("llm.answered", extra={"event": "llm.answered", "provider": candidate.provider,
                                                 "model": candidate.model, "attempts": state.attempts,
                                                 "schema": model_cls.__name__,
@@ -232,6 +244,11 @@ async def generate_structured(
         if deadline - _clock() < MIN_ATTEMPT_SECONDS:
             state.warnings.append("llm_time_budget_exhausted")
             break
+    if held is not None:  # every provider that answered gave the same implausible answer: it may be the truth
+        candidate, value = held
+        state.warnings.append("result_not_confirmed_by_other_provider")
+        return Generated(value, "ai", candidate.provider, candidate.model, state.attempts, state.warnings,
+                         accepted=False)
     logger.error("llm.all_providers_failed", extra={
         "event": "llm.all_providers_failed", "schema": model_cls.__name__, "attempts": state.attempts,
         "reasons": ",".join(state.reasons) or "no_attempt", "timings": ",".join(state.timings),

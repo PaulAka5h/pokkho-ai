@@ -231,9 +231,14 @@ class AnalysisRun:
 
 
 async def _generate_full(ctx: AIContext, llm, facts, provisions, chunks, incident_date, precedents, cache_input):
+    logger.info("analysis.prompt", extra={"event": "analysis.prompt", "provisions": len(provisions),
+                                          "sections": ",".join(f"{p.section}" for p in provisions)})
+    # The provisions cleared the relevance bar, so "no findings" is suspicious (a reasoning model cut off or
+    # confused): accept= lets the next provider answer too; an answer nobody confirmed is not cached.
     generated = await structured_call(
         ctx, llm, AnalysisDraft, SYSTEM_PROMPT, build_user_prompt(facts, provisions), feature="case_analysis",
-        prompt_version=PROMPT_VERSION, cache_input=cache_input, budget_seconds=ANALYSIS_BUDGET_SECONDS)
+        prompt_version=PROMPT_VERSION, cache_input=cache_input, budget_seconds=ANALYSIS_BUDGET_SECONDS,
+        accept=lambda draft: bool(draft.findings))
     # CPU-bound (quote location); off the event loop so other requests keep moving.
     findings, summary = await asyncio.to_thread(
         _verify, generated.value, chunks, {f.id for f in facts}, incident_date,
@@ -360,7 +365,10 @@ async def run_analysis(
     selection_json = selection.model_dump(mode="json") if selection and selection.active else None
     input_hash = hashlib.sha256(json.dumps([PROMPT_VERSION, fact_hash, [s["chunk_id"] for s in retrieved_sources],
                                             str(incident_date), selection_json]).encode()).digest()
-    if (trigger == "manual" and previous is not None and previous["origin"] == "ai"
+    # An earlier run that sent provisions to the model and still abstained is re-run, not reused.
+    previous_abstained = bool(previous is not None and previous["result"].get("abstain_reason")
+                              and previous["result"].get("retrieved_sources"))
+    if (trigger == "manual" and previous is not None and previous["origin"] == "ai" and not previous_abstained
             and previous["input_hash"] is not None and bytes(previous["input_hash"]) == input_hash):
         logger.info("analysis.unchanged", extra={"event": "analysis.unchanged", "version": previous["version"]})
         return AnalysisRun(previous["id"], unchanged=True, mode="unchanged")

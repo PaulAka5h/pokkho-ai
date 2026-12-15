@@ -154,6 +154,9 @@ class Settings(BaseSettings):
     # refused in production, like Gemini.
     groq_api_key: SecretStr | None = None
     groq_model: str = "openai/gpt-oss-120b"
+    # gpt-oss models reason before answering and the reasoning counts against max_tokens; "low" keeps
+    # the structured answer from being cut off. Sent only for openai/gpt-oss-* models.
+    groq_reasoning_effort: Literal["low", "medium", "high"] = "low"
     groq_base_url: str = "https://api.groq.com/openai/v1"
     openrouter_api_key: SecretStr | None = None
     openrouter_model: str | None = None  # a ":free" model, e.g. nvidia/nemotron-3.5-super-vl:free
