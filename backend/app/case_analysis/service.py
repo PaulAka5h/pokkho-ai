@@ -165,11 +165,41 @@ def _variant_in(rewrite, target: str, fallback: str) -> str:
     return fallback
 
 
+SAME_LANGUAGE_WINDOW = 0.04  # cosine only: a hit must be within this of the best relevant hit (e5-small scores crowd 0.80-0.88)
+OTHER_LANGUAGE_WINDOW = 0.02  # a statute in the other language must be this close to the best same-language score
+OTHER_LANGUAGE_HITS = 2  # and at most this many of them are kept
+
+
 def passes_gate(entry: dict, threshold: float, facts_language: str, using_reranker: bool) -> bool:
-    """The relevance gate. A statute in the other language than the facts is gated a little lower
+    """The absolute relevance gate. A statute in the other language than the facts is gated a little lower
     (CROSS_LANGUAGE_MARGIN); only for cosine scores, a cross-encoder score is language-neutral."""
     other = not using_reranker and entry["hit"].language not in (None, facts_language)
     return entry["score"] >= threshold - (CROSS_LANGUAGE_MARGIN if other else 0.0)
+
+
+def relevant_entries(ranked: list[dict], threshold: float, facts_language: str, using_reranker: bool) -> list[dict]:
+    """The provisions that may reach the prompt, in rank order.
+
+    - A chunk with no section number is never sent (a preamble or table cannot be cited as a provision).
+    - Cosine scores (no real reranker) are compressed, so after the absolute gate a hit must also be within
+      SAME_LANGUAGE_WINDOW of the best one: a case about a cheque no longer receives every Finance Act at 0.83.
+    - Statutes in the other language than the facts: at most OTHER_LANGUAGE_HITS, and only within
+      OTHER_LANGUAGE_WINDOW of the best same-language score (when there is none, the margin gate decides).
+    """
+    numbered = [e for e in ranked if str(e["hit"].section_number or "").strip().lower() not in ("", "none")]
+    passing = [e for e in numbered if passes_gate(e, threshold, facts_language, using_reranker)]
+    if using_reranker:
+        return passing
+    is_other = lambda e: e["hit"].language not in (None, facts_language)  # noqa: E731
+    same = [e for e in passing if not is_other(e)]
+    best_same = max((e["score"] for e in same), default=None)
+    if best_same is not None:
+        same = [e for e in same if e["score"] >= best_same - SAME_LANGUAGE_WINDOW]
+    other = [e for e in passing if is_other(e)]
+    if best_same is not None:
+        other = [e for e in other if e["score"] >= best_same - OTHER_LANGUAGE_WINDOW]
+    keep = {id(e) for e in [*same, *other[:OTHER_LANGUAGE_HITS]]}
+    return [e for e in passing if id(e) in keep]
 
 
 async def _retrieve(session, facts, embedder, reranker, incident_date, language,
@@ -443,8 +473,8 @@ async def run_analysis(
                 >= KEYWORD_MIN_SHARED_WORDS)
 
     facts_language = query_language(case_query(facts))
-    relevant = [e for e in ranked
-                if passes_gate(e, threshold, facts_language, using_reranker) or keyword_relevant(e)]
+    gated = relevant_entries(ranked, threshold, facts_language, using_reranker)
+    relevant = [e for e in ranked if e in gated or keyword_relevant(e)]
     provisions = select_provisions(relevant, facts)
     logger.info("analysis.retrieval", extra={
         "event": "analysis.retrieval", "facts": len(facts), "threshold": round(threshold, 3),
