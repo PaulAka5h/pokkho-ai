@@ -15,11 +15,28 @@ label; then, logged in as the demo client (DEMO_CLIENT_EMAIL / DEMO_CLIENT_PASSW
 GET route may contain precedent fields, case numbers or quotes. Everything it writes is
 labelled SAMPLE_DATA_NOT_REAL_LAW. The password is read from the environment and
 never printed. Exit code 0 only if every step passed.
+
+--case-id <uuid> (DEMO_CASE_ID) or --case-title "<exact title>" (DEMO_CASE_TITLE) runs the checks on a
+case you choose instead of the synthetic demo case (default: the case whose title starts with
+SAMPLE_DATA_NOT_REAL_LAW). It must be listed for the logged-in lawyer. Because it is a real case, the
+script writes nothing into it except the analysis run: it adds no synthetic fact and skips the OCR upload.
+It needs confirmed facts of its own.
+
+For a chosen case (or with --expect-act) the analysis must also have a verified finding:
+--expect-act "<text in the Act title>" (DEMO_EXPECT_ACT) and --expect-section "<number>"
+(DEMO_EXPECT_SECTION) name the one it must cite; without them any verified finding of any Act passes.
+
+--precedents: when a cited section is in an area enabled for precedents (PRECEDENTS_AREAS, default land,
+crpc_bail_quashing, ni_act_138, family) the analysis must return 1-3 verified, labelled cards; when the cited
+Acts are outside those areas it must return none, and that passes (and says so). The default cheque case
+still has to cite NI Act s.138.
 """
 
 import argparse
 import io
+import json
 import os
+import re
 import sys
 import time
 
@@ -115,18 +132,59 @@ def ocr_check(client: httpx.Client, case: str, poll_timeout: float) -> bool:
                 + (f", detail: {doc.get('processing_error_detail')}" if doc.get("processing_error_detail") else ""))
 
 
+BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+DEFAULT_PRECEDENT_AREAS = ["land", "crpc_bail_quashing", "ni_act_138", "family"]  # app.config.Settings default
+
+
+def verified_citations(result: dict) -> list[tuple[str, str]]:
+    """(Act title, section) of every finding whose citation passed the verifier."""
+    return [((f["section_citation"].get("act_title") or ""), str(f["section_citation"].get("section") or ""))
+            for f in result.get("findings") or [] if f["section_citation"].get("verified")]
+
+
+def expected_citation_check(result: dict, act: str | None, section: str | None) -> bool:
+    """>= 1 verified finding; if given, one whose Act title contains `act` and whose section is `section`."""
+    cited = verified_citations(result)
+    wanted = " ".join(p for p in (f"Act containing '{act}'" if act else "", f"s.{section}" if section else "") if p)
+    matches = [(t, n) for t, n in cited if (not act or act.lower() in t.lower())
+               and (not section or re.match(rf"{re.escape(section.translate(BN_DIGITS))}(?![0-9])",
+                                            n.translate(BN_DIGITS).strip()))]
+    shown = ", ".join(f"{t[:40]} s.{n}" for t, n in cited[:4]) or "none"
+    return step("analysis has a verified finding" + (f" ({wanted})" if wanted else ""), bool(matches),
+                f"{len(cited)} verified; cited: {shown}")
+
+
+def enabled_precedent_areas() -> set[str]:
+    """PRECEDENTS_AREAS as the backend reads it (a JSON list in the env), else the default four."""
+    raw = os.getenv("PRECEDENTS_AREAS")
+    return set(json.loads(raw)) if raw else set(DEFAULT_PRECEDENT_AREAS)
+
+
 PRECEDENT_LABEL = "not verified (may be overruled)"
 PRECEDENT_KEYS = ("precedents", "status_note", "quote_kind", "judgment_id")
 
 
-def precedents_check(result: dict) -> tuple[bool, list[str]]:
-    """Analysis citing NI Act s.138 (verified) returns >= 1 verified card with the label. Returns (ok, needles)."""
-    cites_138 = any(f["section_citation"].get("verified") and "negotiable" in (f["section_citation"].get("act_title") or "").lower()
-                    and str(f["section_citation"].get("section") or "").startswith("138") for f in result.get("findings") or [])
+def precedents_check(result: dict, require_s138: bool = True,
+                     enabled: set[str] | None = None) -> tuple[bool, list[str]]:
+    """Precedent cards for the cited sections. Returns (ok, needles).
+
+    require_s138 (the default cheque case): the analysis must cite NI Act s.138 (verified).
+    Cited sections in an enabled area: >= 1 verified card with the label, at most 3. Cited Acts outside
+    the enabled areas: no card is the right answer and passes."""
+    from app.precedents.search import areas_of, cited_statutes
+
+    enabled = enabled_precedent_areas() if enabled is None else enabled
+    cites_138 = any("negotiable" in t.lower() and n.startswith("138") for t, n in verified_citations(result))
     cards = result.get("precedents") or []
     good = [c for c in cards if c.get("verified") and PRECEDENT_LABEL in (c.get("status_note") or "")]
     ok = step("analysis cites NI Act s.138 (verified)", cites_138,
-              f"{len(result.get('findings') or [])} finding(s)")
+              f"{len(result.get('findings') or [])} finding(s)") if require_s138 else True
+    in_scope = areas_of(cited_statutes(verified_citations(result))) & enabled
+    if not in_scope:
+        ok &= step("precedent cards", not cards,
+                   f"cited Acts are outside the enabled areas ({', '.join(sorted(enabled))}): "
+                   + ("0 cards, as expected" if not cards else f"{len(cards)} card(s) shown for a disabled area"))
+        return ok, []
     ok &= step("precedent cards", bool(good) and len(good) == len(cards) and len(cards) <= 3,
                f"searched={result.get('precedents_searched')}, {len(cards)} card(s), {len(good)} verified+labelled"
                + "".join(f"\n         - {c.get('case_number')} ({c.get('division')}, {c.get('judgment_date')})" for c in cards))
@@ -181,6 +239,15 @@ def main() -> int:
     parser.add_argument("--api", required=True, help="Backend base URL, e.g. https://x.onrender.com")
     parser.add_argument("--origin", required=True, help="APP_ORIGIN the backend expects (the Vercel URL)")
     parser.add_argument("--email", default=os.getenv("DEMO_LAWYER_EMAIL", "demo.lawyer@example.com"))
+    parser.add_argument("--case-id", default=os.getenv("DEMO_CASE_ID"),
+                        help="Run on this case id instead of the synthetic demo case (env DEMO_CASE_ID). "
+                             "Adds no fact and uploads no scan; the case needs confirmed facts")
+    parser.add_argument("--case-title", default=os.getenv("DEMO_CASE_TITLE"),
+                        help="Run on the case with exactly this title (env DEMO_CASE_TITLE); same rules as --case-id")
+    parser.add_argument("--expect-act", default=os.getenv("DEMO_EXPECT_ACT"),
+                        help="Text the cited Act's title must contain (env DEMO_EXPECT_ACT); default: any verified finding")
+    parser.add_argument("--expect-section", default=os.getenv("DEMO_EXPECT_SECTION"),
+                        help="Section number the analysis must cite (env DEMO_EXPECT_SECTION)")
     parser.add_argument("--skip-analysis", action="store_true")
     parser.add_argument("--skip-ocr", action="store_true")
     parser.add_argument("--precedents", action="store_true",
@@ -212,9 +279,16 @@ def main() -> int:
     r = client.get("/api/v1/cases")
     body = r.json() if r.status_code == 200 else {}
     cases = body.get("items", body) if isinstance(body, dict) else body
-    demo = next((c for c in cases if str(c.get("title", "")).startswith(SAMPLE)), None)
-    if not step("synthetic demo case listed", demo is not None, f"{len(cases)} case(s)"):
-        return 1
+    chosen = bool(args.case_id or args.case_title)
+    if chosen:
+        demo = next((c for c in cases if (not args.case_id or str(c.get("id")) == args.case_id)
+                     and (not args.case_title or c.get("title") == args.case_title)), None)
+        if not step("chosen case listed", demo is not None, f"{len(cases)} case(s)"):
+            return 1
+    else:
+        demo = next((c for c in cases if str(c.get("title", "")).startswith(SAMPLE)), None)
+        if not step("synthetic demo case listed", demo is not None, f"{len(cases)} case(s)"):
+            return 1
     case = f"/api/v1/lawyer/cases/{demo['id']}"
 
     t = time.monotonic()
@@ -231,7 +305,11 @@ def main() -> int:
 
     if not args.skip_analysis:
         confirmed = client.get(f"{case}/facts/confirmed")
-        if confirmed.status_code == 200 and not confirmed.json().get("facts"):
+        has_facts = confirmed.status_code == 200 and bool(confirmed.json().get("facts"))
+        if chosen and not step("chosen case has a confirmed fact", has_facts,
+                               "confirm facts on this case first" if not has_facts else ""):
+            return 1
+        if confirmed.status_code == 200 and not has_facts and not chosen:
             r = client.post(f"{case}/facts", json={"category": "act_or_omission", "statement": FACT})
             step("enter one synthetic fact", r.status_code == 201, f"HTTP {r.status_code}")
         t = time.monotonic()
@@ -244,12 +322,16 @@ def main() -> int:
         # The cheque-dishonour fact is squarely in the knowledge base: abstaining here
         # would mean the similarity threshold does not fit the embedding model.
         ok &= step("case analysis", result.get("status") == "succeeded", detail)
+        if chosen or args.expect_act or args.expect_section:
+            ok &= expected_citation_check(result, args.expect_act, args.expect_section)
         if args.precedents:
-            cards_ok, needles = precedents_check(result)
+            cards_ok, needles = precedents_check(result, require_s138=not (chosen or args.expect_act or args.expect_section))
             ok &= cards_ok
             ok &= client_leak_check(api, args.origin.rstrip("/"), args.timeout, needles)
 
-    if not args.skip_ocr:
+    if chosen and not args.skip_ocr:
+        print("[SKIP] OCR upload: not writing a scan into a chosen case", flush=True)
+    elif not args.skip_ocr:
         ok &= ocr_check(client, case, args.poll_timeout)
 
     client.post("/api/v1/auth/logout")
