@@ -58,7 +58,7 @@ from app.precedents.search import (
 )
 from app.rag.search.providers import QueryEmbedder, Reranker
 from app.rag.search.query_rewrite import QueryRewriter, get_query_rewriter, resolve_rewrites
-from app.rag.search.retrieval import KEYWORD_ONLY_WARNING, hybrid_search, rewritten_search
+from app.rag.search.retrieval import DEFAULT_FUSION, KEYWORD_ONLY_WARNING, hybrid_search, rewritten_search
 from app.rag.quote_locator import segment_hint
 from app.rag.text import BANGLA_STOPWORDS, normalize_for_match
 from app.rag.verifier import (
@@ -74,6 +74,7 @@ from app.rag.verifier import (
 logger = logging.getLogger("pokkhoai")
 QUERIES_PER_FACT = 2
 HITS_PER_QUERY = 5
+CASE_HITS = 10  # hits taken from the whole-case query
 
 
 NO_PROVISION_MISSING = (
@@ -126,37 +127,72 @@ def fact_queries(fact: FactInput) -> list[str]:
     return queries[:QUERIES_PER_FACT]
 
 
+CASE_QUERY_CHARS = 1000  # the same limit as the research search box (ResearchSearchRequest.query)
+CASE_QUERY_WEIGHT = DEFAULT_FUSION.original  # the whole-case query counts like a typed query in rewritten_search
+
+
+def case_query(facts: list[FactInput]) -> str:
+    """One query for the whole case: every fact's statement, each cut to its share of CASE_QUERY_CHARS.
+
+    Single facts pull in whatever section matches their wording (a police statement finds CrPC s.162); the
+    case as a whole is about a cheque, a gas explosion, ... and finds the offence provision, like a lawyer's
+    own query in /research/search."""
+    share = max(80, CASE_QUERY_CHARS // max(1, len(facts)))
+    parts = [" ".join(normalize_for_match(f.statement).split())[:share] for f in facts]
+    return " ".join(parts)[:CASE_QUERY_CHARS]
+
+
 async def _retrieve(session, facts, embedder, reranker, incident_date, language,
                     keyword_fallback: bool = True, rewriter: QueryRewriter | None = None,
                     llm_calls: list[int] | None = None, case_id: UUID | None = None) -> tuple[list[dict], list[str]]:
-    """Searches per fact; with a rewriter, every fact statement is also LLM-rewritten, all of
-    them in ONE batched call (cached statements cost nothing; app.rag.search.query_rewrite).
-    `llm_calls`, if given, counts the rewrite calls."""
+    """The same retrieval as /research/search (rewritten_search: hybrid search of the query and its LLM
+    variants), run for the whole case and for each fact; the lists are fused by weighted RRF.
+
+    A provision is ranked by how many of these searches found it and how high, so the section the whole
+    case is about outranks one a single fact happens to resemble. Its `score` (relevance gate) stays the
+    best similarity it reached in any search. With a rewriter, the case query and every fact statement
+    are LLM-rewritten in ONE batched call (cached statements cost nothing). `llm_calls` counts the calls."""
     by_chunk: dict[UUID, dict[str, Any]] = {}
     warnings: set[str] = set()
-    rewrites = []
+    searches: list[tuple[str, str, float, int, UUID | None]] = []  # kind, query, weight, k, fact id
+    if len(facts) > 1:
+        searches.append(("case", case_query(facts), CASE_QUERY_WEIGHT, CASE_HITS, None))
+    for fact in facts:
+        for index, query in enumerate(fact_queries(fact)):
+            searches.append(("fact" if index == 0 else "fact_keywords", query, 1.0, HITS_PER_QUERY, fact.id))
+    rewrites: dict[str, Any] = {}
     if rewriter is not None:
-        rewrites, calls = await resolve_rewrites(session, rewriter, [fact_queries(f)[0] for f in facts], case_id)
+        firsts = [q for kind, q, *_ in searches if kind != "fact_keywords"]
+        found, calls = await resolve_rewrites(session, rewriter, firsts, case_id)
+        rewrites = dict(zip(firsts, found))
         if llm_calls is not None:
             llm_calls[0] += calls
-    for position, fact in enumerate(facts):
-        for index, query in enumerate(fact_queries(fact)):
-            if index == 0 and rewriter is not None:
-                result, _ = await rewritten_search(
-                    session, query=query, rewriter=rewriter, embedder=embedder, reranker=reranker,
-                    language=language, incident_date=incident_date, k=HITS_PER_QUERY,
-                    keyword_fallback=keyword_fallback, rewrite=rewrites[position])
-            else:
-                result = await hybrid_search(session, query=query, embedder=embedder, reranker=reranker,
-                                             language=language, incident_date=incident_date, k=HITS_PER_QUERY,
-                                             keyword_fallback=keyword_fallback)
-            warnings.update(result.warnings)
-            for hit in result.hits:
-                score = hit.rerank_score if hit.rerank_score is not None else (hit.dense_similarity or 0.0)
-                entry = by_chunk.setdefault(hit.chunk_id, {"hit": hit, "score": score, "facts": set()})
-                entry["score"] = max(entry["score"], score)
-                entry["facts"].add(fact.id)
-    ranked = sorted(by_chunk.values(), key=lambda e: -e["score"])
+    for kind, query, weight, k, fact_id in searches:
+        rewrite = rewrites.get(query) if kind != "fact_keywords" else None
+        if rewrite is not None:
+            result, _ = await rewritten_search(
+                session, query=query, rewriter=rewriter, embedder=embedder, reranker=reranker,
+                language=language, incident_date=incident_date, k=k, keyword_fallback=keyword_fallback,
+                rewrite=rewrite)
+        else:
+            result = await hybrid_search(session, query=query, embedder=embedder, reranker=reranker,
+                                         language=language, incident_date=incident_date, k=k,
+                                         keyword_fallback=keyword_fallback)
+        warnings.update(result.warnings)
+        logger.info("analysis.query", extra={
+            "event": "analysis.query", "kind": kind, "chars": len(query),
+            "variants": len(rewrite.queries) if rewrite is not None else 1,
+            "reasons": "rewrite_failed" if rewrite is not None and rewrite.failed else "",
+            "sections": ",".join(f"{h.act_title} s.{h.section_number}={h.dense_similarity or 0:.2f}"
+                                 for h in result.hits[:3])})
+        for rank, hit in enumerate(result.hits, start=1):
+            score = hit.rerank_score if hit.rerank_score is not None else (hit.dense_similarity or 0.0)
+            entry = by_chunk.setdefault(hit.chunk_id, {"hit": hit, "score": score, "facts": set(), "fused": 0.0})
+            entry["score"] = max(entry["score"], score)
+            entry["fused"] += weight / (DEFAULT_FUSION.rrf_k + rank)
+            if fact_id is not None:
+                entry["facts"].add(fact_id)
+    ranked = sorted(by_chunk.values(), key=lambda e: (-e["fused"], -e["score"]))
     return ranked, sorted(warnings)
 
 
@@ -359,7 +395,8 @@ async def run_analysis(
     def keyword_relevant(entry: dict) -> bool:
         hit = entry["hit"]
         return (keyword_only and hit.dense_similarity is None and hit.sparse_rank is not None
-                and max(keyword_support(statements[f], hit.text) for f in entry["facts"]) >= KEYWORD_MIN_SHARED_WORDS)
+                and max(keyword_support(statements[f], hit.text) for f in (entry["facts"] or statements))
+                >= KEYWORD_MIN_SHARED_WORDS)
 
     relevant = [e for e in ranked if e["score"] >= threshold or keyword_relevant(e)]
     provisions = select_provisions(relevant, facts)
@@ -394,7 +431,7 @@ async def run_analysis(
     provider, model, attempts, mode = "none", None, 0, "full"  # no model call unless a provision is found
 
     if not provisions:
-        best = round(ranked[0]["score"], 4) if ranked else None
+        best = round(max(e["score"] for e in ranked), 4) if ranked else None
         abstain_reason = (f"insufficient_information: no retrieved provision reached the relevance threshold "
                           f"({'rerank' if using_reranker else 'similarity'} >= {threshold}; best {best}).")
         missing = [NO_PROVISION_MISSING]
@@ -440,7 +477,7 @@ async def run_analysis(
         # knowledge base" only when that search ran and found nothing, so no "none ingested" note here.
         "precedent_note": "" if precedents or precedents_factory is not None else NO_PRECEDENT_NOTE,
         "verification_summary": summary, "warnings": sorted(set(warnings)), "mode": mode,
-        "queries": sum(len(fact_queries(f)) for f in facts), "threshold": threshold,
+        "queries": sum(len(fact_queries(f)) for f in facts) + (len(facts) > 1), "threshold": threshold,
         "precedents": related_precedents, "precedents_searched": precedents_searched,
     }
     async with user_transaction(session_factory, user_id) as session:
