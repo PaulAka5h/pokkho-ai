@@ -763,6 +763,10 @@
 }
 
 .topbar {
+  /* Own stacking context so the bell panel and profile menu sit above page cards
+     (backdrop-filter already creates one, but at z-index auto, below positioned cards). */
+  position: relative;
+  z-index: 40;
   height: 76px;
   padding: 0 3.5vw;
   display: flex;
