@@ -144,3 +144,17 @@ def test_editorial_markers_are_ignored_but_wording_is_not():
         located = locate_quote(quote, RULE_TEXT)
         assert located is not None and located.text in RULE_TEXT
     assert locate_quote("within sixty days of the receipt", RULE_TEXT) is None
+
+
+def test_prompt_contains_ni_act_s138_and_its_stats_carry_no_text():
+    from app.case_analysis.analyzer import SYSTEM_PROMPT, prompt_stats
+
+    provisions = select_provisions([{"hit": hit(RULE_ID, RULE_TEXT)}, {"hit": hit(TAIL_ID, TAIL_TEXT)}], FACTS)
+    prompt = build_user_prompt(FACTS, provisions)
+    assert f'<provision chunk_id="{RULE_ID}" act="{ACT}" section="138">' in prompt
+    assert "is returned by the bank unpaid" in prompt  # the offence text itself, not only a heading
+    stats = prompt_stats(FACTS, provisions, SYSTEM_PROMPT, prompt)
+    assert stats["facts"] == 5 and [p["section"] for p in stats["provisions"]] == ["138", "138"]
+    assert stats["provisions"][0]["chunk_id"] == str(RULE_ID) and stats["user_tokens_est"] > 500
+    dumped = json.dumps(stats)
+    assert SAMPLE not in dumped and "cheque" not in dumped.lower().replace("negotiable", "")  # ids, titles, counts
