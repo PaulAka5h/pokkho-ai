@@ -67,3 +67,13 @@ def test_parse_section_page():
     assert "The punishments to which offenders" in parsed["section_content"]
     assert len(parsed["subsections"]) == 2
     assert parsed["subsections"][0]["subsection_identifier"] == "(1)"
+
+
+def test_clean_title_drops_the_footnote_number_only():
+    from scraper.parser import clean_title
+
+    assert clean_title("1The Penal Code, 1860") == "The Penal Code, 1860"
+    assert clean_title("1*বাংলাদেশ শিল্পকলা একাডেমি আইন, ১৯৮৯") == "বাংলাদেশ শিল্পকলা একাডেমি আইন, ১৯৮৯"
+    assert clean_title("1[গাজীপুর কৃষি বিশ্ববিদ্যালয়] আইন, ১৯৯৮") == "[গাজীপুর কৃষি বিশ্ববিদ্যালয়] আইন, ১৯৯৮"
+    assert clean_title("The Penal Code, 1860") == "The Penal Code, 1860"
+    assert clean_title("১৯৭২ সালের আইন") == "১৯৭২ সালের আইন"

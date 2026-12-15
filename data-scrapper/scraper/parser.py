@@ -11,6 +11,15 @@ import config
 logger = logging.getLogger(__name__)
 
 
+
+_FOOTNOTE_MARK = re.compile(r"^\s*[0-9]{1,3}(?=[A-Za-z\[*\u0980-\u09FF])\**\s*")
+
+
+def clean_title(title: str) -> str:
+    """Drop the footnote number bdlaws prints in front of an amended Act's title ("1The Penal Code, 1860")."""
+    return _FOOTNOTE_MARK.sub("", title or "", count=1).strip()
+
+
 class BDLawsParser:
     """Parses raw HTML of Acts and Sections on bdlaws.minlaw.gov.bd."""
 
@@ -75,7 +84,7 @@ class BDLawsParser:
                 unique_sections.append(sl)
 
         return {
-            "act_title": title,
+            "act_title": clean_title(title),
             "act_number_year_raw": act_no_year_text,
             "enactment_date": publish_date or None,
             "sections": unique_sections,
