@@ -38,9 +38,14 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 import time
 
 import httpx
+
+BACKEND = Path(__file__).resolve().parents[1] / "backend"
+if str(BACKEND) not in sys.path:  # `python ../deploy/smoke_test.py` puts deploy/, not the cwd, on sys.path
+    sys.path.insert(0, str(BACKEND))
 
 SAMPLE = "SAMPLE_DATA_NOT_REAL_LAW"
 SEARCH_QUERY = "cheque dishonoured for insufficient funds, legal notice, prosecution"
