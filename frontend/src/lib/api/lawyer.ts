@@ -1,5 +1,6 @@
 import "server-only";
 
+import { runCall } from "@/lib/api/runCall";
 import {
   BackendError,
   backend,
@@ -1003,7 +1004,7 @@ async function mutate<T>(
   return withDemoFallback<ActionResult>(
     async () => {
       try {
-        const detail = detailOf?.(await call());
+        const detail = await runCall(call, detailOf);
         return detail ? { status: "ok", detail } : { status: "ok" };
       } catch (error) {
         if (error instanceof BackendError) {
