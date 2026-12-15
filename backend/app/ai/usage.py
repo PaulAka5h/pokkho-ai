@@ -30,7 +30,7 @@ logger = logging.getLogger("pokkhoai")
 MAX_OUTPUT_TOKENS: dict[str, int] = {
     "fact_extraction": 8192,
     "query_rewrite": 300,
-    "query_rewrite_batch": 3000,
+    "query_rewrite_batch": 6000,  # a case's facts in one call; reasoning tokens count against the cap
     "case_analysis": 8000,  # headroom for a reasoning model (gpt-oss) whose reasoning counts in max_tokens
     "analysis_delta": 1500,
     "strategy": 6000,
